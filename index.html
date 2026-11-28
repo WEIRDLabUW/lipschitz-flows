@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoLip</title>
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="Lipschitz-Regularized Pretraining for Efficient Downstream Finetuning">
+<script>/* theme before first paint: stored choice, else light */
+(() => { let t = null; try { t = localStorage.getItem("theme"); } catch (e) {}
+  if (/[?&]theme=(light|dark)/.test(location.search)) t = RegExp.$1;
+  if (t !== "light" && t !== "dark") t = "light";
+  document.documentElement.dataset.theme = t; })();</script>
+<link rel="preload" href="fonts/geist-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="css/site.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="js/scenes.js"></script>
+<script defer src="js/charts.js"></script>
+<script defer src="js/deck.js"></script>
+</head>
+<body>
+
+<header class="nav">
+  <span></span>
+  <ol id="navList"><span class="pill" id="navPill"></span></ol>
+  <div class="nav-r">
+  <span class="nbtn off" id="paperTop" aria-disabled="true">Paper <i class="ic out"></i></span>
+  <button class="theme" id="themeBtn" aria-label="Switch light / dark mode">
+    <svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6"/></svg>
+    <svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M16.5 12.4A7 7 0 0 1 7.6 3.5a7 7 0 1 0 8.9 8.9z"/></svg>
+  </button>
+  </div>
+</header>
+
+<main class="deck"><div class="track" id="track">
+
+  <!-- 01 -->
+  <section class="slide title-slide" data-anim id="intro" data-title="Intro">
+    <div class="col">
+      <h1 data-a style="--d:1">Lipschitz-Regularized <b>Pretraining</b> <br>for <b>Efficient</b> Downstream Finetuning</h1>
+      <div class="people">
+        <div class="authors" data-a style="--d:2">
+          <span>Shubham Mittal<sup>*1</sup></span>
+          <span>Yunchu Zhang<sup>*1</sup></span>
+          <span>Waleed Yagoub<sup>*1</sup></span>
+          <span>William Huey<sup>1</sup></span>
+          <span>Zev Alvidrez<sup>1</sup></span>
+          <span>Kanta Hamasaki<sup>2</sup></span>
+          <span>Andrew Wagenmaker<sup>3</sup></span>
+          <span>Abhishek Gupta<sup>1</sup></span>
+        </div>
+        <div class="affil" data-a style="--d:3">
+          <span>*Equal contribution</span>
+          <span><sup>1</sup>University of Washington</span>
+          <span><sup>2</sup>Hitachi, Ltd.</span>
+          <span><sup>3</sup>UC Berkeley</span>
+        </div>
+      </div>
+      <div class="links" data-a style="--d:4">
+        <a class="btn solid" href="#setting" data-go="1">Start the story <i class="ic go"></i></a>
+        <span class="btn off" aria-disabled="true">Paper <i class="ic out"></i></span>
+        <a class="btn" id="codeDemo" href="https://colab.research.google.com/github/WEIRDLabUW/lipschitz-flows/blob/main/notebook/lolip_toy.ipynb" target="_blank" rel="noopener">Code demo <i class="ic out"></i></a>
+        <button class="btn" id="cloudReplay">Replay animation <i class="ic rep"></i></button>
+      </div>
+      <p class="tldr" data-a style="--d:5">We propose a light regularizer for flow pretraining that widens action spread and smooths the latent space, trading some base performance for strong finetuning.</p>
+      <figure class="code" data-a style="--d:6">
+        <button class="copy" id="codeCopy" aria-label="Copy code"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8a1.3 1.3 0 0 0-1.3 1.3v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg></button>
+<pre><code><span class="k">def</span> <span class="f">lolip_penalty</span>(v, x_t, t, obs, N=500, T=50.0):     <span class="c"># v: velocity net</span>
+    s_min = T ** (-1 / N)                             <span class="c"># floor: 0.99221</span>
+    u = torch.randn_like(x_t)                         <span class="c"># random direction</span>
+    u = u / u.flatten(1).norm(dim=1).view(-1, 1, 1)   <span class="c"># unit length</span>
+    step = <span class="k">lambda</span> x: x + v(x, t, obs) / N             <span class="c"># one Euler step</span>
+    _, Ju = jvp(step, x_t, u, create_graph=<span class="k">True</span>)      <span class="c"># Jacobian times u</span>
+    r = Ju.flatten(1).norm(dim=1)                     <span class="c"># stretch along u</span>
+    <span class="k">return</span> 0.5 * relu(s_min - r).mean()               <span class="c"># penalize shrinking</span>
+loss = cfm_loss + 50 * <span class="f">lolip_penalty</span>(v, x_t, t, obs)  <span class="c"># add to CFM loss</span></code></pre>
+      </figure>
+    </div>
+    <div class="fig" data-a style="--d:2"><div class="cloud"><canvas id="cloudCanvas" data-r="0.47"></canvas><div class="narr" id="narr"><p></p></div></div></div>
+  </section>
+
+  <!-- 02 -->
+  <section class="slide full" data-anim id="setting" data-title="Setting">
+    <div class="setting-wrap">
+      <h2 class="one-line" data-a style="--d:1;text-align:center">We want to finetune flow policies <b>without touching the weights</b>.</h2>
+      <div class="diagrams">
+        <div class="dcard" data-a style="--d:2">
+          <button class="sbtn dplay cue" aria-label="Play the walk-through">Play <i class="ic play"></i></button>
+          <h3>DSRL <span>· noise steering via RL</span></h3>
+          <a class="ref" href="https://arxiv.org/abs/2506.15799" target="_blank" rel="noopener">Wagenmaker et al., 2025 <i class="ic out"></i></a>
+          <div id="dgDSRL"></div>
+          <p class="dstep" aria-live="polite"></p>
+        </div>
+        <div class="dcard" data-a style="--d:3">
+          <button class="sbtn dplay cue" aria-label="Play the walk-through">Play <i class="ic play"></i></button>
+          <h3>DSBC <span>· noise steering via inverted demos</span></h3>
+          <a class="ref" href="https://arxiv.org/abs/2606.13675" target="_blank" rel="noopener">Tang et al., 2026 <i class="ic out"></i></a>
+          <div id="dgDSBC"></div>
+          <p class="dstep" aria-live="polite"></p>
+        </div>
+        <p class="problem" data-a style="--d:5"><b>Problem:</b> both work <span class="pk">inefficiently</span>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="slide tpl" style="--ar:4.35" id="contraction" data-title="Problem 1">
+    <header class="tpl-head">
+      <h2 data-a style="--d:1">Problem 1: Forward flows are <b>highly contractive</b>.</h2>
+        <p class="lede" data-a style="--d:2">We observe that the forward flow is highly contractive: noises that are far apart in the latent space map to similar actions. This hurts RL exploration, since exploring in noise space can only reach a narrow set of actions.</p>
+        <p class="lede" data-a style="--d:3">In the animation, we pick 8 noises that are far apart in the latent space and run the standard flow policy (Vanilla CFM) from each. The 8 resulting actions are nearly identical, and so are the robot's motions.</p>
+    </header>
+    <div class="tpl-body" data-a style="--d:4">
+      <div class="build" data-anim data-label="Action spread">
+        <div class="fig-head"><span class="fig-title">Action spread</span><span class="fig-ctl"><button class="sbtn" data-replay>Replay <i class="ic rep"></i></button></span></div>
+        <div class="fig-main"><div id="sceneSpreadV" class="scene-host"></div></div>
+        <p class="scene-status" aria-hidden="true"></p>
+        <div class="cap">Isaac Lab, Vanilla CFM (training seed 0) · dots: each training demonstration's first action chunk and the noise it maps back to through the flow · the 8 far-apart noises and the drawing scale are chosen for illustration · robot: the 8 rollouts of the base policy, one fixed noise each, overlaid (held-out scene 24)</div>
+      </div>
+      <div class="build" data-label="Singular values" hidden>
+        <div class="fig-head"><span class="fig-title">Singular values</span><span class="fig-ctl"></span></div>
+        <div class="fig-main"><div id="histForward" class="chart-host"></div></div>
+        <p class="scene-status" aria-hidden="true"></p>
+        <div class="cap">Isaac Lab, Vanilla CFM · all 28 singular values of the Jacobian ∂a/∂z of the 100-step flow · 3 training seeds, 50,232 values · hover to read</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section class="slide tpl" style="--ar:4.35" id="expansion" data-title="Problem 2">
+    <header class="tpl-head">
+      <h2 data-a style="--d:1">Problem 2: The reverse process is <b>expansive</b>.</h2>
+        <p class="lede" data-a style="--d:2">The reverse process inverts the forward flow, so its Jacobian ∂z/∂a is the inverse of ∂a/∂z and its singular values are the reciprocals: every direction the forward flow contracts, the reverse process expands by the same factor. As a result, the latent space intermixes the modes of the action space, which makes learning in the latent space more difficult.</p>
+        <p class="lede" data-a style="--d:3">We provide both a visualization of how this appears in the noise and action spaces when learning a noise policy with DSBC, and an explicit measure of the reverse singular values, which shows the high expansion.</p>
+    </header>
+    <div class="tpl-body" data-a style="--d:4">
+      <div class="build" data-anim data-label="Noise policy">
+        <div class="fig-head"><span class="fig-title">Noise policy</span><span class="fig-ctl"><button class="sbtn" data-replay>Replay <i class="ic rep"></i></button></span></div>
+        <div class="fig-main"><div id="sceneInfV" class="scene-host"></div></div>
+        <p class="scene-status" aria-hidden="true"></p>
+        <div class="cap">Isaac Lab, Vanilla CFM (training seed 0) · dots: each training demonstration's first action chunk, and the noise it maps back to through the flow · arrows join the two (curve shape drawn) · circle sizes and zoom are illustration · robot: Isaac recording of the base policy with its DSBC noise policy, held-out scene 2</div>
+      </div>
+      <div class="build" data-label="Singular values" hidden>
+        <div class="fig-head"><span class="fig-title">Singular values</span><span class="fig-ctl"></span></div>
+        <div class="fig-main"><div id="expHist" class="chart-host"></div></div>
+        <p class="scene-status" aria-hidden="true"></p>
+        <div class="cap">Isaac Lab, Vanilla CFM · singular values of the inverse map ∂z/∂a (the reciprocals of those of ∂a/∂z) · 3 training seeds, 50,232 values · hover to read</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section class="slide tpl" style="--ar:1.68" id="method" data-title="Method">
+    <header class="tpl-head">
+      <h2 data-a style="--d:1">Idea: don't let any denoising step <b>contract too much</b>.</h2>
+        <p class="lede" data-a style="--d:2"><b>LoLip</b> adds one term to the flow-matching loss: for a random unit direction <i>u</i>, it penalizes any denoising step that scales <i>u</i> by less than <i>s</i><sub>min</sub>.</p>
+        <div class="eq" data-a style="--d:3" id="eqMain"></div>
+        <div class="eq-small" data-a style="--d:4" id="eqStep"></div>
+    </header>
+    <div class="tpl-body" data-a style="--d:4">
+      <div class="build" data-anim data-label="Singular values of ∂a/∂z">
+        <div class="fig-head"><span class="fig-title">Singular values of ∂a/∂z</span><span class="fig-ctl"><span class="morph"><button class="sbtn" id="morphPlay">Replay <i class="ic rep"></i></button><span class="end">Vanilla CFM</span><input type="range" id="morphRange" min="0" max="1000" value="0" aria-label="Vanilla to LoLip"><span class="end l">LoLip</span></span></span></div>
+        <div class="fig-main"><div id="histMorph" class="chart-host"></div></div>
+        <p class="scene-status" aria-hidden="true"></p>
+        <div class="cap">Drag to move from Vanilla CFM to LoLip · Isaac Lab, 3 training seeds · both end points are measured; the frames in between are interpolated</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section class="slide tpl" style="--ar:4.35" id="spread" data-title="Spread">
+    <header class="tpl-head">
+      <h2 data-a style="--d:1">Fix 1: LoLip makes the forward flow <b>less contractive</b>.</h2>
+        <p class="lede" data-a style="--d:2">The same 8 noises, run through the LoLip policy, give 8 clearly different actions and robot motions.</p>
+        <p class="lede" data-a style="--d:3">On LIBERO-Goal, sampling 256 noises at a fixed robot state, LoLip's action standard deviation is <span id="spreadRange">1.95–2.12</span> times that of Vanilla CFM on each of the 4 tasks.</p>
+    </header>
+    <div class="tpl-body" data-a style="--d:4">
+      <div class="build" data-anim data-label="Action spread">
+        <div class="fig-head"><span class="fig-title">Action spread</span><span class="fig-ctl"><button class="sbtn" data-replay>Replay <i class="ic rep"></i></button><div class="seg pink" data-policy><span class="knob"></span><button aria-pressed="false" data-v="vanilla">Vanilla CFM</button><button aria-pressed="true" data-v="lolip" class="is-lolip">LoLip</button></div></span></div>
+        <div class="fig-main"><div id="sceneSpreadL" class="scene-host"></div></div>
+        <p class="scene-status" aria-hidden="true"></p>
+        <div class="cap">Isaac Lab, LoLip and Vanilla CFM (training seed 0) · the same 8 far-apart noises for both policies; the noises and the drawing scale are chosen for illustration · robot: 8 rollouts of the base policy, one fixed noise each, overlaid (held-out scene 24)</div>
+      </div>
+      <div class="build" data-label="LIBERO-Goal action spread" hidden>
+        <div class="fig-head"><span class="fig-title">LIBERO-Goal action spread</span><span class="fig-ctl"></span></div>
+        <div class="fig-main"><div id="barsSpread" class="chart-host"></div></div>
+        <p class="scene-status" aria-hidden="true"></p>
+        <div class="cap">LIBERO-Goal · standard deviation over 256 noise samples of each of the 112 action values (16 steps × 7 dimensions), averaged over the 112 values and over 128 states per task</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section class="slide tpl" style="--ar:4.35" id="separation" data-title="Separation">
+    <header class="tpl-head">
+      <h2 data-a style="--d:1">Fix 2: LoLip <b>separates tasks</b> in noise space.</h2>
+        <p class="lede" data-a style="--d:2">With LoLip, the Pick Mug noises form their own region. The noise policy fit to them samples a mug noise, and the robot reaches for the mug.</p>
+    </header>
+    <div class="tpl-body" data-a style="--d:4">
+      <div class="build" data-anim data-label="Noise policy">
+        <div class="fig-head"><span class="fig-title">Noise policy</span><span class="fig-ctl"><button class="sbtn" data-replay>Replay <i class="ic rep"></i></button><div class="seg pink" data-policy><span class="knob"></span><button aria-pressed="false" data-v="vanilla">Vanilla CFM</button><button aria-pressed="true" data-v="lolip" class="is-lolip">LoLip</button></div></span></div>
+        <div class="fig-main"><div id="sceneInfL" class="scene-host"></div></div>
+        <div class="cap">Isaac Lab, LoLip and Vanilla CFM (training seed 0) · dots: each training demonstration's first action chunk, and the noise it maps back to through the flow · arrows join the two (curve shape drawn) · circle sizes and zoom are illustration · robot: Isaac recording of the base policy with its DSBC noise policy, held-out scene 2</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- tradeoff -->
+  <section class="slide tpl" style="--ar:2.1" id="cost" data-title="Tradeoff">
+    <header class="tpl-head">
+      <h2 data-a style="--d:1">Tradeoff: wider action spread lowers base success; <b>DSBC recovers it</b>.</h2>
+        <p class="lede" data-a style="--d:2">LoLip keeps each denoising step from contracting, so noises sampled from N(0, I) map to a wider range of actions. The base policy samples its noise from N(0, I) without steering, so some of these actions fall outside the demonstrated motions and more rollouts fail. A noise policy samples only where the demonstrations' noises lie, which removes most of this loss.</p>
+        <p class="lede" data-a style="--d:3">LIBERO-90, 20 tasks, base policies trained with the task instruction. Success rate of the base policy alone: Vanilla CFM 86%, LoLip 70%. With a DSBC noise policy trained on the same demonstrations: 89% and 85%.</p>
+    </header>
+    <div class="tpl-body" data-a style="--d:4">
+      <div class="build" data-anim data-label="Random noises">
+        <div class="fig-head"><span class="fig-title">Random noises</span><span class="fig-ctl"><button class="sbtn" data-replay>Replay <i class="ic rep"></i></button></span></div>
+        <div class="fig-main"><div class="vs-pair"><div class="vs-item"><div class="rw-label">Vanilla CFM</div><div class="vs-vid"><video id="vSpreadV" muted playsinline preload="auto" poster="media/spread_random_vanilla.jpg" src="media/spread_random_vanilla.mp4"></video></div></div><div class="vs-item"><div class="rw-label is-lolip">LoLip (Ours)</div><div class="vs-vid"><video id="vSpreadL" muted playsinline preload="auto" poster="media/spread_random_lolip.jpg" src="media/spread_random_lolip.mp4"></video></div></div></div></div>
+        <p class="scene-status" aria-hidden="true"></p>
+        <div class="cap">Isaac Lab, base policies alone (training seed 0), held-out scene 24 · the same 12 noises for both policies, drawn at random · 12 rollouts, one fixed noise each, overlaid; lines: fingertip paths over 1 s of robot time, shown at 0.2× speed · in this scene, 338 of 384 noises complete the mug task with Vanilla CFM, 8 of 384 with LoLip</div>
+      </div>
+      <div class="build" data-label="Performance recovery" hidden>
+        <div class="fig-head"><span class="fig-title">Performance recovery</span><span class="fig-ctl"><span class="legend static"><span><i class="sw v"></i>Vanilla CFM</span><span><i class="sw l"></i>LoLip (Ours)</span></span></span></div>
+        <div class="fig-main"><div id="barsCost" class="chart-host"></div></div>
+        <p class="scene-status" aria-hidden="true"></p>
+        <div class="cap">LIBERO-90, 20 tasks · mean over 3 training seeds, 25 episodes per task · error bars: 1 sd over seeds</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 -->
+  <section class="slide tpl" style="--ar:1.62" id="dsbc" data-title="DSBC">
+    <header class="tpl-head">
+      <h2 data-a style="--d:1">Result: LoLip improves <b>supervised steering (DSBC)</b>.</h2>
+        <p class="lede" data-a style="--d:2">LIBERO-Goal, 10 tasks. The base policy is trained without the task instruction. A DSBC noise policy, which receives the instruction, chooses the base policy's noise so that it performs the requested task.</p>
+        <p class="lede" data-a style="--d:3">Success rate averaged over the 10 tasks: LoLip 64.3%, Vanilla CFM 38.7%.</p>
+    </header>
+    <div class="tpl-body" data-a style="--d:4">
+      <div class="build" data-label="Success rate per task">
+        <div class="fig-head"><span class="fig-title">Success rate per task</span><span class="fig-ctl"><span class="legend static"><span><i class="sw v"></i>Vanilla CFM</span><span><i class="sw l"></i>LoLip (Ours)</span></span></span></div>
+        <div class="fig-main"><div id="barsDSBC" class="chart-host"></div></div>
+        <p class="scene-status" aria-hidden="true"></p>
+        <div class="cap">LIBERO-Goal · 3 base seeds × 3 eval seeds × 25 episodes · error bars: 1 sd over base seeds</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 -->
+  <section class="slide tpl" style="--ar:1.56" id="dsrl" data-title="DSRL">
+    <header class="tpl-head">
+      <h2 data-a style="--d:1">Result: LoLip improves <b>RL in noise space (DSRL)</b>.</h2>
+        <p class="lede" data-a style="--d:2">A base policy trained on LIBERO-90 is frozen. On a new task, an RL agent (SAC) learns from the task reward which noise to give it.</p>
+        <p class="lede" data-a style="--d:3"><span id="rlStatLbl"></span></p>
+    </header>
+    <div class="tpl-body" data-a style="--d:4">
+      <div class="build" data-label="LIBERO-Goal">
+        <div class="fig-head"><span class="fig-title">LIBERO-Goal</span><span class="fig-ctl"><span class="legend" id="legGoal"></span></span></div>
+        <div class="fig-main"><div id="curvesGoal" class="chart-host"></div></div>
+        <p class="scene-status" aria-hidden="true"></p>
+        <div class="cap">Line: mean over 3 RL seeds · band: lowest to highest seed · 25 episodes per eval · Vanilla CFM: co-author's published runs</div>
+      </div>
+      <div class="build" data-label="LIBERO-10 · long-horizon" hidden>
+        <div class="fig-head"><span class="fig-title">LIBERO-10 · long-horizon</span><span class="fig-ctl"><span class="legend" id="leg10"></span></span></div>
+        <div class="fig-main"><div id="curves10" class="chart-host"></div></div>
+        <p class="scene-status" aria-hidden="true"></p>
+        <div class="cap">Line: mean over 2 RL seeds · band: lowest to highest seed · 25 episodes per eval · Vanilla CFM: co-author's published runs</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide tpl" style="--ar:2.7" id="real" data-title="Real World">
+    <header class="tpl-head">
+      <h2 data-a style="--d:1">Result: real-world RL <b>in under 100 episodes</b>.</h2>
+        <p class="lede" data-a style="--d:2">Bimanual plate insertion with two YAM arms. An RL agent learns from the task reward which noise to give the pretrained base policy. Validation success rate after 96k environment steps: LoLip 90%, Vanilla CFM 20%.</p>
+    </header>
+    <div class="tpl-body" data-a style="--d:4">
+      <div class="build" data-label="Plate insertion">
+        <div class="fig-head"><span class="fig-title">Plate insertion</span><span class="fig-ctl"></span></div>
+        <div class="fig-main"><div class="rw-pair"><div class="rw-item"><div class="rw-label">Validation success during RL</div><div id="curveReal" class="rw-chart"></div></div><div class="rw-item"><div class="rw-label">After RL · 5× speed</div><div class="rw-vid" id="rwVid"><video id="vPlate" muted loop playsinline preload="none" poster="media/plate_lolip.jpg" src="media/plate_lolip.mp4"></video></div></div></div></div>
+        <p class="scene-status" aria-hidden="true"></p>
+        <div class="cap">YAM bimanual plate insertion · video: the LoLip policy after RL · curve: validation success rate over RL training, LoLip and Vanilla CFM</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section class="slide full" id="insights" data-title="Insights">
+    <div class="insights">
+      <h2 data-a style="--d:1">Shape the noise → action map during pretraining.</h2>
+      <div class="row" data-a style="--d:2"><div class="k">PROBLEM</div><div class="v">Standard flow policies are highly <b>contractive</b>: moving the noise barely moves the action, which hurts both RL and supervised steering in latent space.</div></div>
+      <div class="row" data-a style="--d:3"><div class="k">CAUSE</div><div class="v">Flow matching fits the action distribution but never shapes the <b>noise → action map</b>.</div></div>
+      <div class="row" data-a style="--d:4"><div class="k">FIX</div><div class="v"><b class="pk">LoLip</b> lower-bounds the singular values of each denoising step's Jacobian, which lower-bounds the stretch of the whole flow.</div></div>
+      <div class="row" data-a style="--d:5"><div class="k">RESULT</div><div class="v">A <b>less contractive</b> forward map and <b>more stable inversion</b> give better supervised steering (DSBC) and latent-space RL (DSRL).</div></div>
+    </div>
+  </section>
+
+
+</div></main>
+
+<button class="arrow prev" id="prev" aria-label="Previous slide"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10H4M9 5l-5 5 5 5"/></svg></button>
+<button class="arrow next" id="next" aria-label="Next slide"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></button>
+<div class="hint" id="hint">Use <kbd aria-label="left arrow key"><i class="ic go back"></i></kbd> <kbd aria-label="right arrow key"><i class="ic go"></i></kbd> or the arrows</div>
+<div class="tip" id="tip"></div>
+</body>
+</html>

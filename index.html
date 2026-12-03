@@ -252,9 +252,10 @@ loss = cfm_loss + 50 * <span class="f">lolip_penalty</span>(v, x_t, t, obs)  <sp
           <p class="rw-desc">We pretrain a flow policy for plate insertion on two YAM arms, once with and once without the LoLip regularizer. We then use DSRL to train a noise policy with RL on the real robot. Both policies receive the same human interventions during training. <span id="realStep"></span></p>
         </div>
         <div class="dcard" data-a style="--d:3">
+          <button class="sbtn dplay" id="tapeReplay" aria-label="Replay">Replay <i class="ic rep"></i></button>
           <h3>Tape hand-off <span>DSRL on custom policy</span></h3>
-          <p class="ref-note">Results to be added</p>
-          <div class="rw-media"><div class="rw-vid rw-ph"></div><div class="rw-mini rw-ph"></div></div>
+          <p class="ref-note">One successful rollout</p>
+          <div class="rw-media"><div class="rw-vid"><video id="vTape" muted playsinline preload="metadata" poster="media/tape.jpg" src="media/tape.mp4"></video></div><div class="rw-mini" id="curveTape"></div></div>
           <p class="rw-desc">We pretrain a flow policy for tape hand-off, once with and once without the LoLip regularizer. We then use DSRL to train a noise policy with RL on the real robot.</p>
         </div>
         <div class="dcard" data-a style="--d:4">

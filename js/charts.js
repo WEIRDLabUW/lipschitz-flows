@@ -765,6 +765,7 @@ window.SLIDES = {};
   };
 
   let cReal;
+  let bT;
   SLIDES.real = {
     async init() {
       // plate insertion: validation success during RL, drawn like the DSRL curves (same lines, ticks and legend)
@@ -812,9 +813,12 @@ window.SLIDES = {};
         reset() { cancel(); clip.attr("width", 0); st.innerHTML = ""; },
       };
       document.getElementById("realReplay").addEventListener("click", () => cReal.play());
+      // towel folding: success rate of the base policy alone and with DSBC, same bars as the other bar figures
+      const tw = document.getElementById("barsTowel"), tg = (await load("towel")).groups;
+      bT = barChart(tw, { groups: tg, W: 330, H: Math.max(150, Math.round(330 * tw.clientHeight / Math.max(1, tw.clientWidth))), maxBar: 30, yMax: 1.06, yTicks: [0, .5, 1], labels: true });
     },
-    async enter() { await load("real_world"); cReal.play(); },
-    leave() { stopVid("vPlate"); cReal.reset(); },
+    async enter() { await load("real_world"); cReal.play(); bT.play(); playVid("vTowel"); },
+    leave() { stopVid("vPlate", "vTowel"); cReal.reset(); },
   };
 
   let bB;

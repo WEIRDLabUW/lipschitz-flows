@@ -815,9 +815,10 @@ window.SLIDES = {};
       document.getElementById("realReplay").addEventListener("click", () => cReal.play());
       // towel folding: success rate of the base policy alone and with DSBC, same bars as the other bar figures
       const tw = document.getElementById("barsTowel"), tg = (await load("towel")).groups;
+      document.getElementById("towelReplay").addEventListener("click", () => { bT.play(); playVid("vTowel"); });
       bT = barChart(tw, { groups: tg, W: 330, H: Math.max(150, Math.round(330 * tw.clientHeight / Math.max(1, tw.clientWidth))), maxBar: 30, yMax: 1.06, yTicks: [0, .5, 1], labels: true });
     },
-    async enter() { await load("real_world"); cReal.play(); bT.play(); playVid("vTowel"); },
+    async enter() { await load("real_world"); cReal.play(); bT.play(); playVid("vTowel"); },   // videos play once; Replay restarts a card
     leave() { stopVid("vPlate", "vTowel"); cReal.reset(); },
   };
 

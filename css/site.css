@@ -470,6 +470,7 @@ h1, h2 { text-wrap: balance; }
   .vflow .arrow.next { margin-top: 6px; }
   .vflow .hint .ic.go { rotate: 90deg; }
 }
+.vflow .btn .ic.go { rotate: 90deg; }   /* "Start the story" points down: the next slide is below */
 @media (max-height: 760px) { .insights .row { padding: 14px 0; } }
 /* desktop: slides fill the whole screen under the fixed nav and are centred between the top and bottom of the
    screen; the top and bottom padding are equal and never smaller than the nav */

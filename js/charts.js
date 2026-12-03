@@ -812,20 +812,17 @@ window.SLIDES = {};
       cTape = rlCurve(document.getElementById("curveTape"), d.tape, "Tape hand-off");
       let end = null;
       cReal = {
-        play() {                                                            // plays on its own when the slide opens; Replay restarts it
+        play() {                                                            // plays on its own when the slide opens
           uncue(); playVid("vPlate"); plate.play();
           clearTimeout(end); end = setTimeout(() => done(sl), window.SHOT ? 0 : 3000);
         },
         reset() { clearTimeout(end); plate.reset(); },
       };
-      document.getElementById("realReplay").addEventListener("click", () => cReal.play());
-      document.getElementById("tapeReplay").addEventListener("click", () => { cTape.play(); playVid("vTape"); });
       // towel folding: success rate of the base policy alone and with DSBC, same bars as the other bar figures
       const tw = document.getElementById("barsTowel"), tg = (await load("towel")).groups;
-      document.getElementById("towelReplay").addEventListener("click", () => { bT.play(); playVid("vTowel"); });
       bT = barChart(tw, { groups: tg, W: 330, H: Math.max(150, Math.round(330 * tw.clientHeight / Math.max(1, tw.clientWidth))), maxBar: 30, yMax: 1.06, yTicks: [0, .5, 1], labels: true });
     },
-    async enter() { await load("real_world"); cReal.play(); cTape.play(); bT.play(); playVid("vTowel", "vTape"); },   // videos play once; Replay restarts a card
+    async enter() { await load("real_world"); cReal.play(); cTape.play(); bT.play(); playVid("vTowel", "vTape"); },   // videos loop; charts draw once
     leave() { stopVid("vPlate", "vTowel", "vTape"); cReal.reset(); cTape.reset(); },
   };
 

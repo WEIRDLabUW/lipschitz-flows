@@ -443,21 +443,23 @@ window.SLIDES = {};
   // at mu + A u in both policies' fits, so it morphs from its Vanilla CFM position to its LoLip one.
   // The narration dims the cloud (CSS opacity / blur on the canvas); it un-dims to show the noise space.
   const NARRATION = [
-    [2.4, "We want to finetune this flow policy <b>without touching its weights</b>, by learning in its noise space."],
-    [7.0, "But this noise space is difficult to learn: the noises of different tasks are intermixed."],
-    [10.4, null],
-    [13.2, "What if there was a way to make this noise space easier to learn?"],
-    [17.2, "Introducing <b>LoLip</b>, a regularizer that creates smoother latent spaces."],
-    [21.2, null],
-    [27.4, "This noise space is easier to learn."],
-    [30.4, "This lets us learn difficult real-world tasks."],
-    [33.2, null],
-    [42.8, () => document.documentElement.classList.contains("vflow") && innerWidth > 960
+    [1.6, "We want to finetune this flow policy <b>without touching its weights</b>, by learning in its noise space."],
+    [5.8, "But this noise space is difficult to learn: the noises of different tasks are intermixed."],
+    [9.0, null],
+    [10.4, "What if there was a way to make this noise space easier to learn?"],
+    [13.8, "Introducing <b>LoLip</b>, a regularizer that creates smoother latent spaces."],
+    [17.4, null],
+    [21.0, "This noise space is easier to learn."],
+    [23.4, "This lets us learn difficult real-world tasks."],
+    [26.0, null],
+    [38.4, () => document.documentElement.classList.contains("vflow") && innerWidth > 960
       ? '<a href="#setting" class="narr-go">Scroll down to learn how ↓</a>' : '<a href="#setting" class="narr-go">Scroll right to learn how →</a>'],
   ];
-  const DIM = [[2.2, 10.4], [12.9, 21.2], [27.2, 33.2], [42.6, 1e9]];   // dimmed while the narration is on screen
-  const MORPH = [21.8, 25.0];
-  const BUB = [33.6, 34.6, 41.4, 42.2];   // one dot per cluster grows into a round robot video, holds, and shrinks back
+  const DIM = [[1.4, 9.0], [10.1, 17.4], [20.8, 26.0], [38.2, 1e9]];   // dimmed while the narration is on screen
+  const MORPH = [17.6, 20.2];
+  // one dot per cluster grows into a round robot video, plays it to the end, and shrinks back; then the next one.
+  // [grow, shrink] start times: the video starts as the dot grows and runs (length / playback rate) seconds
+  const BUB = [[26.2, 30.7], [31.5, 37.4]], GROW = 0.7, SHRINK = 0.6;
   const PER_TASK = 650, LEVELS = 7;
   function cloud3D(cv, data, narr) {
     const ctx = cv.getContext("2d"), p = narr.querySelector("p");
@@ -475,7 +477,7 @@ window.SLIDES = {};
       const ids = task.map((x, i) => i).filter((i) => task[i] === t), c = [0, 1, 2].map((d) => ids.reduce((a, i) => a + L[i][d], 0) / ids.length);
       return ids.reduce((b, i) => (Math.hypot(...L[i].map((v, d) => v - c[d])) < Math.hypot(...L[b].map((v, d) => v - c[d])) ? i : b));
     };
-    const bubs = [...cv.parentNode.querySelectorAll(".bub")].map((el) => ({ el, v: el.querySelector("video"), i: near(el.dataset.task), on: false }));
+    const bubs = [...cv.parentNode.querySelectorAll(".bub")].map((el, j) => ({ el, v: el.querySelector("video"), i: near(el.dataset.task), on: false, w: BUB[j], rate: +el.dataset.rate || 1 }));
     const r97 = (Q) => Q.map((v) => Math.hypot(...v)).sort((a, b) => a - b)[Math.floor(0.97 * N)];
     const scale = 1 / Math.max(r97(V), r97(L));               // both states fit the canvas
     for (const P of [V, L]) for (const v of P) for (let d = 0; d < 3; d++) v[d] *= scale;
@@ -520,19 +522,15 @@ window.SLIDES = {};
         path.moveTo(X + r, Y); path.arc(X, Y, r, 0, 2 * Math.PI);
         for (const b of bubs) if (b.i === i) { b.X = X; b.Y = Y; b.r = r; }
       }
-      const g = sstep(e, BUB[0], BUB[1]) * (1 - sstep(e, BUB[2], BUB[3])), Rb = Math.min(W, H) * 0.19;
-      if (bubs.length === 2) {                                 // push the two bubbles apart so they never overlap
-        const [A, B] = bubs, dx = B.X - A.X || 1, dy = B.Y - A.Y, d = Math.hypot(dx, dy), need = Math.max(0, 2 * Rb + 48 - d) / 2;
-        A.dx = (-dx / d) * need; A.dy = (-dy / d) * need; B.dx = (dx / d) * need; B.dy = (dy / d) * need;
-      }
+      const Rb = Math.min(W, H) * 0.22;
       for (const b of bubs) {
-        const x = clamp(b.X + g * (b.dx || 0), Rb + 4, W - Rb - 4), y = clamp(b.Y + g * (b.dy || 0), Rb + 4, H - Rb - 30);
+        const g = sstep(e, b.w[0], b.w[0] + GROW) * (1 - sstep(e, b.w[1], b.w[1] + SHRINK));
+        const x = clamp(b.X, Rb + 4, W - Rb - 4), y = clamp(b.Y, Rb + 4, H - Rb - 4);   // keep the grown video inside the canvas
         const X = b.X + (x - b.X) * g, Y = b.Y + (y - b.Y) * g, k = Math.max(g, b.r / Rb);
         b.el.style.width = b.el.style.height = 2 * Rb + "px";
         b.el.style.transform = `translate(${X - Rb}px, ${Y - Rb}px) scale(${k.toFixed(4)})`;
         b.el.style.opacity = g > 0.001 ? 1 : 0;
-        b.el.style.setProperty("--lab", sstep(g, 0.7, 1).toFixed(3));
-        if (g > 0.001 && !b.on) { b.on = true; b.v.currentTime = 0; b.v.play().catch(() => {}); }
+        if (g > 0.001 && !b.on) { b.on = true; b.v.currentTime = 0; b.v.playbackRate = b.rate; b.v.play().catch(() => {}); }
         if (g <= 0.001 && b.on) { b.on = false; b.v.pause(); }
       }
       ctx.clearRect(0, 0, W, H);

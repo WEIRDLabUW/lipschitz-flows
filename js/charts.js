@@ -450,11 +450,14 @@ window.SLIDES = {};
     [17.2, "Introducing <b>LoLip</b>, a regularizer that creates smoother latent spaces."],
     [21.2, null],
     [27.4, "This noise space is easier to learn."],
-    [30.6, () => document.documentElement.classList.contains("vflow") && innerWidth > 960
+    [30.4, "This lets us learn difficult real-world tasks."],
+    [33.2, null],
+    [42.8, () => document.documentElement.classList.contains("vflow") && innerWidth > 960
       ? '<a href="#setting" class="narr-go">Scroll down to learn how ↓</a>' : '<a href="#setting" class="narr-go">Scroll right to learn how →</a>'],
   ];
-  const DIM = [[2.2, 10.4], [12.9, 21.2], [27.2, 1e9]];   // dimmed while the narration is on screen
+  const DIM = [[2.2, 10.4], [12.9, 21.2], [27.2, 33.2], [42.6, 1e9]];   // dimmed while the narration is on screen
   const MORPH = [21.8, 25.0];
+  const BUB = [33.6, 34.6, 41.4, 42.2];   // one dot per cluster grows into a round robot video, holds, and shrinks back
   const PER_TASK = 650, LEVELS = 7;
   function cloud3D(cv, data, narr) {
     const ctx = cv.getContext("2d"), p = narr.querySelector("p");
@@ -468,6 +471,11 @@ window.SLIDES = {};
       V.push(place(data.cloud[t].vanilla, u)); L.push(place(data.cloud[t].lolip, u)); task.push(t); order.push(rnd());
     }
     const N = task.length;
+    const near = (t) => {                                     // the dot closest to its cluster's LoLip centre
+      const ids = task.map((x, i) => i).filter((i) => task[i] === t), c = [0, 1, 2].map((d) => ids.reduce((a, i) => a + L[i][d], 0) / ids.length);
+      return ids.reduce((b, i) => (Math.hypot(...L[i].map((v, d) => v - c[d])) < Math.hypot(...L[b].map((v, d) => v - c[d])) ? i : b));
+    };
+    const bubs = [...cv.parentNode.querySelectorAll(".bub")].map((el) => ({ el, v: el.querySelector("video"), i: near(el.dataset.task), on: false }));
     const r97 = (Q) => Q.map((v) => Math.hypot(...v)).sort((a, b) => a - b)[Math.floor(0.97 * N)];
     const scale = 1 / Math.max(r97(V), r97(L));               // both states fit the canvas
     for (const P of [V, L]) for (const v of P) for (let d = 0; d < 3; d++) v[d] *= scale;
@@ -510,6 +518,22 @@ window.SLIDES = {};
         const lvl = Math.min(LEVELS - 1, Math.max(0, Math.floor(((1.3 - z2) / 2.6) * LEVELS)));   // 0 = far
         const path = paths[lvl * 2 + (task[i] === "mug" ? 0 : 1)];
         path.moveTo(X + r, Y); path.arc(X, Y, r, 0, 2 * Math.PI);
+        for (const b of bubs) if (b.i === i) { b.X = X; b.Y = Y; b.r = r; }
+      }
+      const g = sstep(e, BUB[0], BUB[1]) * (1 - sstep(e, BUB[2], BUB[3])), Rb = Math.min(W, H) * 0.19;
+      if (bubs.length === 2) {                                 // push the two bubbles apart so they never overlap
+        const [A, B] = bubs, dx = B.X - A.X || 1, dy = B.Y - A.Y, d = Math.hypot(dx, dy), need = Math.max(0, 2 * Rb + 48 - d) / 2;
+        A.dx = (-dx / d) * need; A.dy = (-dy / d) * need; B.dx = (dx / d) * need; B.dy = (dy / d) * need;
+      }
+      for (const b of bubs) {
+        const x = clamp(b.X + g * (b.dx || 0), Rb + 4, W - Rb - 4), y = clamp(b.Y + g * (b.dy || 0), Rb + 4, H - Rb - 30);
+        const X = b.X + (x - b.X) * g, Y = b.Y + (y - b.Y) * g, k = Math.max(g, b.r / Rb);
+        b.el.style.width = b.el.style.height = 2 * Rb + "px";
+        b.el.style.transform = `translate(${X - Rb}px, ${Y - Rb}px) scale(${k.toFixed(4)})`;
+        b.el.style.opacity = g > 0.001 ? 1 : 0;
+        b.el.style.setProperty("--lab", sstep(g, 0.7, 1).toFixed(3));
+        if (g > 0.001 && !b.on) { b.on = true; b.v.currentTime = 0; b.v.play().catch(() => {}); }
+        if (g <= 0.001 && b.on) { b.on = false; b.v.pause(); }
       }
       ctx.clearRect(0, 0, W, H);
       for (let l = 0; l < LEVELS; l++) {                       // far to near
@@ -522,8 +546,8 @@ window.SLIDES = {};
     size();
     new ResizeObserver(size).observe(cv);
     return {
-      start() { cancelAnimationFrame(raf); t0 = null; shown = -1; p.classList.remove("on"); raf = requestAnimationFrame(frame); if (window.SHOT) frame(performance.now()); },
-      stop() { cancelAnimationFrame(raf); raf = null; },
+      start() { cancelAnimationFrame(raf); for (const b of bubs) { b.on = false; b.v.pause(); b.el.style.opacity = 0; } t0 = null; shown = -1; p.classList.remove("on"); raf = requestAnimationFrame(frame); if (window.SHOT) frame(performance.now()); },
+      stop() { cancelAnimationFrame(raf); raf = null; for (const b of bubs) { b.on = false; b.v.pause(); b.el.style.opacity = 0; } },
     };
   }
 

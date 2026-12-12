@@ -484,3 +484,62 @@ h1, h2 { text-wrap: balance; }
   .arrow { top: 50%; }
   .vflow .slide { height: 100vh; }
 }
+
+/* continuous page (<html class="cflow">): the slides become sections of one scrolling page. The intro keeps its full
+   screen; every section after it sits in one centred 800px column, so titles, text, figures and cards share both edges.
+   Nothing fades in: a section is fully drawn when it scrolls into view. */
+.cflow, .cflow body { height: auto; }
+.cflow body { overflow-x: hidden; overflow-y: auto; }
+.cflow { scroll-padding-top: var(--nav-h); --col: 800px; --edge: max(16px, calc((100% - var(--col)) / 2)); }
+.cflow .deck { position: static; overflow: visible; }
+.cflow .track { display: block; height: auto; transform: none !important; transition: none; }
+.cflow .slide, .cflow .slide.wide { width: 100%; max-width: none; height: auto; overflow: visible; transition: none; }
+.cflow .slide:not(.active) { opacity: 1; filter: none; }
+.cflow .arrow, .cflow .hint { display: none; }
+.cflow .btn .ic.go { rotate: 90deg; }
+.cflow [data-a] { opacity: 1; transition: none; }
+.cflow .dg .d-in { opacity: 1; transition: none; }
+.cflow .dg .d-draw { stroke-dashoffset: 0; transition: none; }
+
+/* rhythm: 28px above and below each section; inside a section, title 12px, text 20px, figure */
+.cflow .slide, .cflow .slide.tpl, .cflow .slide.wide { padding-top: 28px; padding-bottom: 28px; }
+@media (min-width: 961px) {
+  .cflow .slide.title-slide { min-height: 100vh; padding-top: max(calc(var(--nav-h) + 16px), clamp(28px, 4vh, 56px)); padding-bottom: max(calc(var(--nav-h) + 16px), clamp(28px, 4vh, 56px)); }   /* equal top and bottom: centred on the whole screen */
+  .cflow .slide:not(.title-slide), .cflow .slide.tpl:not(.title-slide), .cflow .slide.wide { padding-left: var(--edge); padding-right: var(--edge); }
+  .cflow .tpl-head, .cflow .tpl-body, .cflow .setting-wrap, .cflow .insights { max-width: none; }
+}
+
+/* type: one title size, one body size, for every section */
+.cflow .slide:not(.title-slide) h2, .cflow .slide:not(.title-slide) h2.one-line, .cflow .tpl-head h2, .cflow .insights h2 {
+  font-size: 24px; line-height: 1.2; white-space: normal; max-width: none; margin: 0 0 12px;
+}
+.cflow .setting-wrap h2 { width: auto; left: 0; transform: none; text-align: left !important; margin-bottom: 20px; }   /* the slide version centres it inline */
+.cflow .slide:not(.title-slide) .lede, .cflow .insights .v { font-size: 15px; line-height: 1.55; max-width: none; }
+.cflow .tpl-head .lede:last-child { margin-bottom: 20px; }
+.cflow .problem { font-size: 20px; text-align: left; margin-top: 20px; }
+
+/* cards (Setting, Real World): one row of three, all the same height; on Setting the diagram is centred in the space
+   above its caption */
+.cflow .setting-wrap .diagrams { align-items: stretch; column-gap: 16px; }
+.cflow .setting-wrap .dcard { display: flex; flex-direction: column; padding: 14px 14px 8px; }
+.cflow .setting-wrap .dcard:hover { transform: none; }
+.cflow .setting-wrap .dcard h3 { font-size: 14px; padding-right: 64px; }
+.cflow .setting-wrap .dcard .sbtn { transform: scale(.88); transform-origin: top right; }
+.cflow #dgDSRL, .cflow #dgDSBC, .cflow #dgBPTT { flex: 1; display: flex; align-items: center; }
+.cflow .setting-wrap .dg { height: auto; }
+
+/* figures: a fixed 250px frame (the slides' frame on a large screen, without the screen-height cap), so every chart is
+   drawn at the same scale and its text at the same size; notes take only the lines they need */
+.cflow .fig-main { height: min(calc(100cqw / var(--ar, 1.6)), 250px); }
+.cflow .build .cap { min-height: 0; }
+
+/* continuous page: the intro keeps its layout, scaled down to the same 800px column as every other section
+   (text column 460px, 36px gap, animation 304px; everything except the title at 12px, code at 9.5px) */
+@media (min-width: 961px) {
+  .cflow .slide.title-slide { --w: 460px; --gap: 20px; grid-template-columns: 460px 304px; column-gap: 36px; padding-left: var(--edge); padding-right: var(--edge); }
+  .cflow .title-slide .people, .cflow .title-slide .tldr { font-size: 12px; line-height: 19px; }
+  .cflow .title-slide .links .btn { font-size: 12px; height: 28px; }
+  .cflow .title-slide .code pre { font-size: 9.5px; padding: 10px 12px; }
+  .cflow .title-slide .code .copy { width: 26px; height: 26px; top: 6px; right: 8px; }
+  .cflow .title-slide .narr p { font-size: 15px; }
+}

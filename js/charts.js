@@ -452,7 +452,7 @@ window.SLIDES = {};
     [21.0, "This noise space is easier to learn."],
     [23.4, "This lets us learn difficult real-world tasks."],
     [26.0, null],
-    [38.4, () => document.documentElement.classList.contains("vflow") && innerWidth > 960
+    [38.4, () => document.documentElement.classList.contains("cflow") || document.documentElement.classList.contains("vflow") && innerWidth > 960
       ? '<a href="#setting" class="narr-go">Scroll down to learn how ↓</a>' : '<a href="#setting" class="narr-go">Scroll right to learn how →</a>'],
   ];
   const DIM = [[1.4, 9.0], [10.1, 17.4], [20.8, 26.0], [38.2, 1e9]];   // dimmed while the narration is on screen
@@ -776,7 +776,7 @@ window.SLIDES = {};
   SLIDES.dsbc = {
     async init() {
       const d = await load("goal_dsbc");
-      bD = barChart(document.getElementById("barsDSBC"), { groups: d.bars, W: 1460, maxBar: 37, yMax: 1.06, yTicks: [0, .25, .5, .75, 1], rotate: true, sepBeforeLast: true });   // same height and scale as the BPTT bars, so bars render at the same width
+      bD = barChart(document.getElementById("barsDSBC"), { groups: d.bars, W: document.documentElement.classList.contains("cflow") ? 1216 : 1460, maxBar: 37, yMax: 1.06, yTicks: [0, .25, .5, .75, 1], rotate: true, sepBeforeLast: true });   // same height and scale as the BPTT bars, so bars render at the same width (W scaled to the 800px column on the continuous page)
     },
     async enter() { await load("goal_dsbc"); },
     build() { bD.play(); },

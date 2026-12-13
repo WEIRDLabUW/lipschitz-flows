@@ -443,23 +443,23 @@ window.SLIDES = {};
   // at mu + A u in both policies' fits, so it morphs from its Vanilla CFM position to its LoLip one.
   // The narration dims the cloud (CSS opacity / blur on the canvas); it un-dims to show the noise space.
   const NARRATION = [
-    [1.6, "We want to finetune this flow policy <b>without touching its weights</b>, by learning in its noise space."],
-    [5.8, "But this noise space is difficult to learn: the noises of different tasks are intermixed."],
-    [9.0, null],
-    [10.4, "What if there was a way to make this noise space easier to learn?"],
-    [13.8, "Introducing <b>LoLip</b>, a regularizer that creates smoother latent spaces."],
-    [17.4, null],
-    [21.0, "This noise space is easier to learn."],
-    [23.4, "This lets us learn difficult real-world tasks."],
-    [26.0, null],
-    [38.4, () => document.documentElement.classList.contains("cflow") || document.documentElement.classList.contains("vflow") && innerWidth > 960
+    [0.6, "We want to finetune this flow policy <b>without touching its weights</b>, by learning in its noise space."],
+    [4.0, "But this noise space is difficult to learn: the noises of different tasks are intermixed."],
+    [6.8, null],
+    [7.6, "What if there was a way to make this noise space easier to learn?"],
+    [9.8, "Introducing <b>LoLip</b>, a regularizer that creates smoother latent spaces."],
+    [12.4, null],
+    [14.4, "This noise space is easier to learn."],
+    [16.2, "This lets us learn difficult real-world tasks."],
+    [18.2, null],
+    [25.4, () => document.documentElement.classList.contains("cflow") || document.documentElement.classList.contains("vflow") && innerWidth > 960
       ? '<a href="#setting" class="narr-go">Scroll down to learn how ↓</a>' : '<a href="#setting" class="narr-go">Scroll right to learn how →</a>'],
   ];
-  const DIM = [[1.4, 9.0], [10.1, 17.4], [20.8, 26.0], [38.2, 1e9]];   // dimmed while the narration is on screen
-  const MORPH = [17.6, 20.2];
+  const DIM = [[0.4, 6.8], [7.4, 12.4], [14.2, 18.2], [25.2, 1e9]];   // dimmed while the narration is on screen
+  const MORPH = [12.5, 14.3];
   // one dot per cluster grows into a round robot video, plays it to the end, and shrinks back; then the next one.
   // [grow, shrink] start times: the video starts as the dot grows and runs (length / playback rate) seconds
-  const BUB = [[26.2, 30.7], [31.5, 37.4]], GROW = 0.7, SHRINK = 0.6;
+  const BUB = [[18.3, 20.6], [21.6, 24.6]], GROW = 0.7, SHRINK = 0.6;
   const PER_TASK = 650, LEVELS = 7;
   function cloud3D(cv, data, narr) {
     const ctx = cv.getContext("2d"), p = narr.querySelector("p");

@@ -86,7 +86,7 @@ loss = cfm_loss + 50 * <span class="f">lolip_penalty</span>(v, x_t, t, obs)  <sp
   <!-- 08 -->
   <section class="slide full" data-anim id="real" data-title="Real World">
     <div class="setting-wrap">
-      <h2 class="one-line" data-a style="--d:1;text-align:center">Result: LoLip enables <b>efficient DSBC and DSRL</b> in the real-world.</h2>
+      <h2 class="one-line" data-a style="--d:1;text-align:center">LoLip enables <b>efficient DSBC and DSRL</b> in the real world.</h2>
       <div class="diagrams">
         <div class="dcard" data-a style="--d:2">
           <h3>Plate insertion <span>DSRL on custom policy</span></h3>
@@ -268,7 +268,7 @@ loss = cfm_loss + 50 * <span class="f">lolip_penalty</span>(v, x_t, t, obs)  <sp
 
   <section class="slide tpl" style="--ar:1.62" id="dsbc" data-title="DSBC">
     <header class="tpl-head">
-      <h2 data-a style="--d:1">Result: LoLip improves <b>supervised steering (DSBC)</b>.</h2>
+      <h2 data-a style="--d:1">LoLip improves <b>supervised steering (DSBC)</b>.</h2>
         <p class="lede" data-a style="--d:2">We use the 10 LIBERO-Goal tasks. The base policy is trained without the task instruction. A DSBC noise policy, which receives the instruction, chooses the base policy's noise so that it performs the requested task.</p>
         <p class="lede" data-a style="--d:3">Averaged over the 10 tasks, LoLip reaches a success rate of 64.3%, compared with 38.7% for Vanilla CFM.</p>
     </header>
@@ -285,7 +285,7 @@ loss = cfm_loss + 50 * <span class="f">lolip_penalty</span>(v, x_t, t, obs)  <sp
   <!-- 09 -->
   <section class="slide tpl" style="--ar:1.56" id="dsrl" data-title="DSRL">
     <header class="tpl-head">
-      <h2 data-a style="--d:1">Result: LoLip improves <b>RL in noise space (DSRL)</b>.</h2>
+      <h2 data-a style="--d:1">LoLip improves <b>RL in noise space (DSRL)</b>.</h2>
         <p class="lede" data-a style="--d:2">A base policy trained on LIBERO-90 is frozen. On a new task, an RL agent (SAC) learns from the task reward which noise to give it.</p>
         <p class="lede" data-a style="--d:3"><span id="rlStatLbl"></span></p>
     </header>
@@ -309,7 +309,7 @@ loss = cfm_loss + 50 * <span class="f">lolip_penalty</span>(v, x_t, t, obs)  <sp
 
   <section class="slide tpl" style="--ar:1.16" id="bptt" data-title="BPTT">
     <header class="tpl-head">
-      <h2 data-a style="--d:1">Result: LoLip improves <b>test-time guidance (BPTT)</b>.</h2>
+      <h2 data-a style="--d:1">LoLip improves <b>test-time guidance (BPTT)</b>.</h2>
         <p class="lede" data-a style="--d:2">We evaluate on five tasks from each of the OGBench Scene and Puzzle 4x4 environments. A flow policy is trained for each task and then frozen. At test time, a critic steers its actions by backpropagating through the denoising steps.</p>
         <p class="lede" data-a style="--d:3">Averaged over the five tasks, LoLip reaches a success rate of 86.9% on Scene and 39.3% on Puzzle 4x4, compared with 74.7% and 28.7% for Vanilla CFM.</p>
     </header>

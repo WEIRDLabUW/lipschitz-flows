@@ -76,8 +76,8 @@
     step = <span class="k">lambda</span> x: x + v(x, t, obs) / N             <span class="c"># one Euler step</span>
     _, Ju = jvp(step, x_t, u, create_graph=<span class="k">True</span>)      <span class="c"># Jacobian times u</span>
     r = Ju.flatten(1).norm(dim=1)                     <span class="c"># stretch along u</span>
-    <span class="k">return</span> 0.5 * relu(s_min - r).mean()               <span class="c"># penalize shrinking</span>
-loss = cfm_loss + 50 * <span class="f">lolip_penalty</span>(v, x_t, t, obs)  <span class="c"># add to CFM loss</span></code></pre>
+    <span class="k">return</span> relu(s_min - r).mean()                     <span class="c"># penalize shrinking</span>
+loss = cfm_loss + 25 * <span class="f">lolip_penalty</span>(v, x_t, t, obs)  <span class="c"># add to CFM loss</span></code></pre>
       </figure>
     </div>
     <div class="fig" data-a style="--d:2"><div class="cloud"><canvas id="cloudCanvas" data-r="0.47"></canvas><div class="bub" data-task="mug" data-rate="2" style="--c:#d91e5b"><video muted playsinline preload="auto" src="media/plate_lolip.mp4"></video></div><div class="bub" data-task="bowl" data-rate="3.2" style="--c:#e48a56"><video muted playsinline preload="auto" src="media/towel.mp4"></video></div><div class="narr" id="narr"><p></p></div></div></div>

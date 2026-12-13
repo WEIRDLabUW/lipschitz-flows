@@ -624,7 +624,7 @@ window.SLIDES = {};
       if (!objs[p]) {
         const el = document.createElement("div");
         host.appendChild(el);
-        objs[p] = { el, sc: new (kind === "spread" ? Scenes.Spread : Scenes.Inference)(el, await Scenes.loadScene(SCENE[kind][p])) };
+        objs[p] = { el, sc: new (kind === "spread" ? Scenes.Spread : kind === "inversion" ? Scenes.Inversion : Scenes.Inference)(el, await Scenes.loadScene(SCENE[kind === "inversion" ? "inference" : kind][p])) };
       }
       for (const k in objs) { objs[k].el.hidden = k !== p; if (k !== p) objs[k].sc.stop(); }
       objs[p].sc.resize();
@@ -649,10 +649,10 @@ window.SLIDES = {};
   }
   // noise policy demo, played through on its own: invert the demonstrations and fit the noise policy,
   // then sample from it for "pick the mug" and roll out
-  function inferenceWidget(hostId, initial) {
+  function inferenceWidget(hostId, initial, kind = "inference") {
     const host = document.getElementById(hostId), fig = host.closest(".build"), bar = fig.querySelector(".fig-head");
     const line = prog(fig);
-    const get = scenePool(host, "inference");
+    const get = scenePool(host, kind);
     const SPARKLE = 2.3;
     let p = initial, cur = null, run_id = 0;
     const stop = () => { run_id++; cur?.stop(); line.reset(); };
@@ -664,8 +664,9 @@ window.SLIDES = {};
       cur.showTarget = false; cur.t = 0; cur.draw(0);
       const v = cur.sc.clock.speedup, t1 = cur.T0 + 1.3;
       line.run(cur.end / v + SPARKLE);
-      cur.play(0, 2.6, v, () => {
-        cur.sparkle(2.6, SPARKLE, () => cur.play(2.6, t1, v, () => {
+      const fit = cur.FIT;
+      cur.play(0, fit, v, () => {
+        cur.sparkle(fit, SPARKLE, () => cur.play(fit, t1, v, () => {
           cur.showTarget = true;
           cur.play(t1, cur.end, v, () => done(fig));
         }));
@@ -692,7 +693,7 @@ window.SLIDES = {};
   let wExp, expH;
   SLIDES.expansion = {
     async init() {
-      wExp = inferenceWidget("sceneInfV", "vanilla");
+      wExp = inferenceWidget("sceneInfV", "vanilla", "inversion");
       const d = (await load("singular_values")).inverse;
       expH = histChart(document.getElementById("expHist"), { edges: d.edges, lo: 1e-2, hi: 1e6, ymax: 1.12 * d3.max(d.vanilla.share), ref: 1, refLabel: "no change", xLabel: "Singular value of ∂z/∂a", readout: invReadout });
       expH.set([{ key: "v", share: d.vanilla.share, color: "var(--hist-grey)", label: "Vanilla CFM", labelColor: C.ink }]);

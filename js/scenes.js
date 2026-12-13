@@ -256,9 +256,10 @@ window.Scenes = (() => {
   // ------------------------------------------------------------------ inference (ti = timeline time from 0)
   class Inference extends Scene {
     get T0() { return this.sc.clock.T0_intro; }
+    get FIT() { return 2.6; }                                  // the noise policy is fit here (sparkle)
     get end() { return this.T0 + this.sc.clock.T_END_t + 1.0; }
     render(ti) {
-      const sc = this.sc, L = sc.layout, C = sc.clock, T = this.T, t = ti - this.T0;
+      const sc = this.sc, L = sc.layout, C = sc.clock, T = this.T, t = ti - C.T0_intro;
       const N = sc.noise_points.map((p) => p.xy), A = sc.action_points.map((p) => p.xy), task = sc.noise_points.map((p) => p.task);
       const hi = sc.selected, ins = sc.circle_dots, starts = sc.forward_arrows.map((f) => f.start_t);
       const a_noise = g(sramp(ti, 1.4, 2.4)), fo = 1 - 0.8 * sramp(ti, 2.6, 3.2), unf_n = sramp(t, 0.9, 1.3);
@@ -285,7 +286,7 @@ window.Scenes = (() => {
       for (const m of L.mode_labels) this.text(m.text, m.xy, { size: 13, color: m.color, weight: 550, halo: true });
       this.spaceLabels(a_noise, 1);
       if (this.showTarget) {                                   // site addition: the target of the inference step
-        const a = sramp(ti, this.T0 + 1.3, this.T0 + 1.8), x = this.ctx, b = this.b;
+        const a = sramp(ti, C.T0_intro + 1.3, C.T0_intro + 1.8), x = this.ctx, b = this.b;
         const p = [L.noise_circle.c[0] + L.noise_circle.r + 0.3, L.noise_circle.c[1] + L.noise_circle.r - 0.15];
         x.save(); x.font = `600 ${12.5 * b}px ${T.sans}`; const w = x.measureText("Target: pick the mug").width; x.restore();
         x.save(); x.globalAlpha = a; x.fillStyle = T.pinkSoft; x.beginPath(); x.roundRect(this.px(p[0]) - 10 * b, this.py(p[1]) - 13 * b, w + 20 * b, 26 * b, 13 * b); x.fill(); x.restore();
@@ -312,5 +313,51 @@ window.Scenes = (() => {
     x.restore();
   };
 
-  return { loadScene, Spread, Inference };
+  // ------------------------------------------------------------------ inversion, one mode at a time (Problem 2)
+  // Site addition before the inference timeline: the Pick Mug demonstrations are mapped back to noise, then the
+  // Pick Bowl ones; then two pairs are highlighted, two nearby Pick Mug actions whose noises are far apart and a
+  // Pick Mug / Pick Bowl action pair, far apart, whose noises are close (chosen from the plotted points). From P
+  // on, the inference timeline plays as before, shifted by SH.
+  const PHASE = { mugplace: 0, bowlplace: 2.1 }, PAIRS = [
+    { i: 2, j: 69, w: [4.6, 7.0], label: "Nearby actions → far-apart noises" },
+    { i: 116, j: 180, w: [7.2, 9.6], label: "Far-apart actions → nearby noises" },
+  ];
+  class Inversion extends Inference {
+    get P() { return 9.8; }
+    get SH() { return this.P - super.FIT; }
+    get T0() { return super.T0 + this.SH; }
+    get FIT() { return this.P; }
+    render(ti) {
+      if (ti >= this.P) return super.render(ti - this.SH);
+      const sc = this.sc, L = sc.layout, T = this.T;
+      const N = sc.noise_points.map((p) => p.xy), A = sc.action_points.map((p) => p.xy), task = sc.noise_points.map((p) => p.task);
+      const t0 = (tk) => PHASE[tk], inA = (tk) => sramp(ti, t0(tk), t0(tk) + 0.5), inN = (tk) => sramp(ti, t0(tk) + 1.4, t0(tk) + 2.2);
+      const hs = PAIRS.map((q) => sramp(ti, q.w[0], q.w[0] + 0.4) * (1 - sramp(ti, q.w[1] - 0.4, q.w[1])));
+      const dim = 1 - 0.75 * Math.max(...hs);
+      this.policyTag();
+      this.disc(L.noise_circle.c, L.noise_circle.r, sramp(ti, 0.2, 0.7));
+      this.disc(L.action_circle.c, L.action_circle.r, 1);
+      for (const tk of ["mugplace", "bowlplace"]) this.blob(A.filter((_, i) => task[i] === tk), TC[tk], inA(tk) * dim);
+      sc.backward_arrows.forEach((b) => { const s = t0(task[b.i]) + b.start_ti - 0.1;
+        this.flow(A[b.i], N[b.i], TC[task[b.i]], 0.8, 0.45 * dim, sramp(ti, s, s + 1.0), 5); });
+      for (const tk of ["bowlplace", "mugplace"]) this.dots(N.filter((_, i) => task[i] === tk), TC[tk], 0.85 * inN(tk) * dim, 2.6);
+      for (const tk of ["mugplace", "bowlplace"]) this.dots(A.filter((_, i) => task[i] === tk), TC[tk], 0.85 * inA(tk) * dim, 2.6);
+      sc.circle_dots.forEach((i) => { this.dots([N[i]], TC[task[i]], 0.9 * inN(task[i]) * dim, 2.6); this.dots([A[i]], TC[task[i]], 0.9 * inA(task[i]) * dim, 2.6); });
+      PAIRS.forEach((q, k) => {
+        const h = hs[k]; if (h <= 0) return;
+        const grow = sramp(ti, q.w[0] + 0.3, q.w[0] + 1.3), land = sramp(ti, q.w[0] + 1.1, q.w[0] + 1.4);
+        for (const i of [q.i, q.j]) {
+          this.flow(A[i], N[i], TC[task[i]], 1.8, h, grow, 8);
+          this.dots([A[i]], TC[task[i]], h, 2.6 + 2.2 * h, 1.2 * h);
+          this.dots([N[i]], TC[task[i]], h * land, 2.6 + 2.2 * h, 1.2 * h);
+        }
+        this.text(q.label, [5.3, -1.2], { size: 13, color: T.ink2, alpha: sramp(ti, q.w[0] + 0.6, q.w[0] + 1.0) * h, halo: true });
+      });
+      for (const m of L.mode_labels) this.text(m.text, m.xy, { size: 13, color: m.color, weight: 550, halo: true, alpha: inA(m.text === "Pick Mug" ? "mugplace" : "bowlplace") });
+      this.spaceLabels(sramp(ti, 0.2, 0.7), 1);
+      this.robotSide(GHOST, 0, 0, false, "");
+    }
+  }
+
+  return { loadScene, Spread, Inference, Inversion };
 })();

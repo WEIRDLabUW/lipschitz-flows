@@ -58,9 +58,9 @@ window.SLIDES = {};
     for (let k = Math.round(Math.log10(lo)); k <= Math.round(Math.log10(hi)); k++) {
       if (k % 2) continue;
       const t = g.append("text").attr("x", x(10 ** k)).attr("y", y).attr("text-anchor", "middle").attr("class", "mono")
-        .style("fill", "var(--tick)").attr("font-size", 12.5);
+        .style("fill", "var(--tick)").attr("font-size", 14);
       t.append("tspan").text("10");
-      t.append("tspan").attr("dy", -6).attr("font-size", 9).text(k);
+      t.append("tspan").attr("dy", -6).attr("font-size", 10).text(k);
     }
   }
 
@@ -76,7 +76,7 @@ window.SLIDES = {};
     svg.append("text").attr("x", (m.l + W - m.r) / 2).attr("y", H - 10).attr("text-anchor", "middle").attr("class", "axis-label").text(xLabel);
     const refG = svg.append("g");
     refG.append("line").attr("x1", x(ref)).attr("x2", x(ref)).attr("y1", m.t - 14).attr("y2", base).style("stroke", C.ink).attr("stroke-width", 1.1).attr("stroke-dasharray", "4 4").attr("opacity", .55);
-    refG.append("text").attr("x", x(ref) + 8).attr("y", m.t - 4).attr("font-size", 13).style("fill", C.muted).text(refLabel);
+    refG.append("text").attr("x", x(ref) + 8).attr("y", m.t - 4).attr("font-size", 14.5).style("fill", C.muted).text(refLabel);
     const floorG = svg.append("g").attr("opacity", 0);
     const areas = svg.append("g");
     const labels = svg.append("g");
@@ -96,7 +96,7 @@ window.SLIDES = {};
       const sel = areas.selectAll("path").data(series, (s) => s.key);
       sel.join("path").attr("d", (s) => path(s.share, k)).style("fill", (s) => s.color).attr("fill-opacity", (s) => s.opacity ?? 1);
       const lab = labels.selectAll("text").data(series.filter((s) => s.label), (s) => s.key);
-      lab.join("text").attr("font-size", 15).attr("font-weight", (s) => s.bold ? 600 : 450)
+      lab.join("text").attr("font-size", 16.5).attr("font-weight", (s) => s.bold ? 600 : 450)
         .style("fill", (s) => s.labelColor ?? s.color).attr("text-anchor", "middle")
         .attr("opacity", ease(clamp(k * 2 - 1)))
         .each(function (s) {
@@ -108,7 +108,7 @@ window.SLIDES = {};
     function setFloor(v, label, op) {
       floorG.selectAll("*").remove();
       floorG.append("line").attr("x1", x(v)).attr("x2", x(v)).attr("y1", m.t - 14).attr("y2", base).style("stroke", C.pink).attr("stroke-width", 1.6).attr("stroke-dasharray", "5 4");
-      floorG.append("text").attr("x", x(v) - 8).attr("text-anchor", "end").attr("y", m.t + 12).attr("font-size", 13).style("fill", C.pink).attr("font-weight", 600).text(label);
+      floorG.append("text").attr("x", x(v) - 8).attr("text-anchor", "end").attr("y", m.t + 12).attr("font-size", 14.5).style("fill", C.pink).attr("font-weight", 600).text(label);
       floorG.attr("opacity", op);
     }
 
@@ -149,7 +149,7 @@ window.SLIDES = {};
     const g = svg.append("g");
     for (const t of yTicks) {
       g.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(t)).attr("y2", y(t)).style("stroke", t === 0 ? "var(--axis)" : "var(--gridline)");
-      g.append("text").attr("x", m.l - 10).attr("y", y(t)).attr("dy", ".32em").attr("text-anchor", "end").attr("class", "mono").attr("font-size", 11.5).style("fill", "var(--tick)").text(fmt(t));
+      g.append("text").attr("x", m.l - 10).attr("y", y(t)).attr("dy", ".32em").attr("text-anchor", "end").attr("class", "mono").attr("font-size", 12.5).style("fill", "var(--tick)").text(fmt(t));
     }
     if (sepBeforeLast) {
       const xs = x(groups.at(-1).name) - x.step() * x.paddingInner() / 2;
@@ -164,12 +164,12 @@ window.SLIDES = {};
       .attr("y", y(0)).attr("height", 0);
     const errs = bars.filter((d) => d.sd != null).append("path").style("stroke", C.ink).attr("stroke-width", 1.1).style("fill", "none").attr("opacity", 0)
       .attr("d", (d) => { const cx = bx(d) + bw / 2, a = y(clamp(d.v - d.sd, 0, yMax)), b = y(Math.min(d.v + d.sd, yMax)); return `M${cx},${a}V${b}M${cx - 4},${a}H${cx + 4}M${cx - 4},${b}H${cx + 4}`; });
-    const vals = labels ? bars.append("text").attr("x", (d) => bx(d) + bw / 2).attr("text-anchor", "middle").attr("font-size", 14).attr("font-weight", (d) => (d.k === "lolip" ? 600 : 450))
+    const vals = labels ? bars.append("text").attr("x", (d) => bx(d) + bw / 2).attr("text-anchor", "middle").attr("font-size", 15.5).attr("font-weight", (d) => (d.k === "lolip" ? 600 : 450))
       .style("fill", (d) => (d.k === "lolip" ? C.pink : C.greyLine)).attr("opacity", 0) : null;
     const ratios = ratio ? svg.append("g").selectAll("text").data(groups).join("text").attr("x", (d) => x(d.name) + x.bandwidth() / 2).attr("y", (d) => y(Math.max(d.vanilla.mean, d.lolip.mean)) - 14)
-      .attr("text-anchor", "middle").attr("font-size", 15).attr("font-weight", 600).style("fill", C.pink).attr("opacity", 0).text((d) => `×${(d.lolip.mean / d.vanilla.mean).toFixed(2)}`) : null;
+      .attr("text-anchor", "middle").attr("font-size", 16.5).attr("font-weight", 600).style("fill", C.pink).attr("opacity", 0).text((d) => `×${(d.lolip.mean / d.vanilla.mean).toFixed(2)}`) : null;
     // x labels
-    const xl = svg.append("g").selectAll("text").data(groups).join("text").attr("font-size", rotate ? 12 : 13.5).style("fill", C.ink)
+    const xl = svg.append("g").selectAll("text").data(groups).join("text").attr("font-size", rotate ? 13 : 15).style("fill", C.ink)
       .attr("font-weight", (d) => (d.mean ? 600 : 400));
     if (rotate) xl.attr("text-anchor", "end").attr("transform", (d) => `translate(${x(d.name) + x.bandwidth() / 2 + 4},${H - m.b + 14}) rotate(-38)`).text((d) => d.name);
     else xl.attr("text-anchor", "middle").attr("x", (d) => x(d.name) + x.bandwidth() / 2).attr("y", H - m.b + 26).text((d) => d.name);
@@ -217,12 +217,12 @@ window.SLIDES = {};
     panels.forEach((p, pi) => {
       const g = svg.append("g").attr("transform", `translate(${(pi % cols) * (PW + gap)},${Math.floor(pi / cols) * (PH + gap)})`);
       gs.push(g);
-      g.append("text").attr("x", m.l).attr("y", 12).attr("font-size", 14).attr("font-weight", 550).text(p.name);
+      g.append("text").attr("x", m.l).attr("y", 12).attr("font-size", 15.5).attr("font-weight", 550).text(p.name);
       for (const t of [0, .5, 1]) {
         g.append("line").attr("x1", m.l).attr("x2", PW - m.r).attr("y1", ys(t)).attr("y2", ys(t)).style("stroke", t ? "var(--gridline)" : "var(--axis)");
-        g.append("text").attr("x", m.l - 7).attr("y", ys(t)).attr("dy", ".32em").attr("text-anchor", "end").attr("class", "mono").attr("font-size", 10.5).style("fill", "var(--tick)").text(t * 100 + "%");
+        g.append("text").attr("x", m.l - 7).attr("y", ys(t)).attr("dy", ".32em").attr("text-anchor", "end").attr("class", "mono").attr("font-size", 11.5).style("fill", "var(--tick)").text(t * 100 + "%");
       }
-      for (const t of [0, 2e5, 4e5]) g.append("text").attr("x", xs(t)).attr("y", PH - 6).attr("text-anchor", "middle").attr("class", "mono").attr("font-size", 10.5).style("fill", "var(--tick)").text(t ? `${t / 1e3}k` : "0");
+      for (const t of [0, 2e5, 4e5]) g.append("text").attr("x", xs(t)).attr("y", PH - 6).attr("text-anchor", "middle").attr("class", "mono").attr("font-size", 11.5).style("fill", "var(--tick)").text(t ? `${t / 1e3}k` : "0");
       const body = g.append("g").attr("clip-path", `url(#${id})`);
       for (const M of RL_METHODS) {
         const d = p[M.k];
@@ -806,13 +806,13 @@ window.SLIDES = {};
     const y = d3.scaleLinear().domain([0, 1]).range([H - m.b, m.t]);
     for (const t of [0, .5, 1]) {
       svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(t)).attr("y2", y(t)).style("stroke", t ? "var(--gridline)" : "var(--axis)");
-      svg.append("text").attr("x", m.l - 7).attr("y", y(t)).attr("dy", ".32em").attr("text-anchor", "end").attr("class", "mono").attr("font-size", 10.5).style("fill", "var(--tick)").text(t * 100 + "%");
+      svg.append("text").attr("x", m.l - 7).attr("y", y(t)).attr("dy", ".32em").attr("text-anchor", "end").attr("class", "mono").attr("font-size", 11.5).style("fill", "var(--tick)").text(t * 100 + "%");
     }
-    for (const t of [0, xmax / 2, xmax]) svg.append("text").attr("x", x(t)).attr("y", H - 6).attr("text-anchor", t === xmax ? "end" : "middle").attr("class", "mono").attr("font-size", 10.5).style("fill", "var(--tick)").text(t ? `${t / 1e3}k` : "0");
+    for (const t of [0, xmax / 2, xmax]) svg.append("text").attr("x", x(t)).attr("y", H - 6).attr("text-anchor", t === xmax ? "end" : "middle").attr("class", "mono").attr("font-size", 11.5).style("fill", "var(--tick)").text(t ? `${t / 1e3}k` : "0");
     const ser = RL_METHODS.filter((M) => M.k in d);
     let lx = W - m.r;                                                     // legend, top right, as in the DSRL figure header
     for (const M of ser.slice().reverse()) {
-      const t = svg.append("text").attr("y", 9).attr("dy", ".32em").attr("text-anchor", "end").attr("font-size", 11.5).style("fill", "var(--ink-2)").text(M.label);
+      const t = svg.append("text").attr("y", 9).attr("dy", ".32em").attr("text-anchor", "end").attr("font-size", 12.5).style("fill", "var(--ink-2)").text(M.label);
       t.attr("x", lx); const tw = t.node().getComputedTextLength();
       svg.append("line").attr("x1", lx - tw - 28).attr("x2", lx - tw - 6).attr("y1", 9).attr("y2", 9).style("stroke", M.color).attr("stroke-width", M.w + .4).attr("stroke-dasharray", M.dash ?? null);
       lx -= tw + 44;

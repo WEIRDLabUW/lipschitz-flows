@@ -101,10 +101,10 @@ b, strong { font-weight: 600; }
 .nav li button {
   position: relative; z-index: 1; display: flex; align-items: baseline; gap: 6px;
   padding: 7px 11px; border: 0; background: none; border-radius: 999px; cursor: pointer;
-  font: inherit; font-size: 13px; color: var(--muted); white-space: nowrap;
+  font: inherit; font-size: 14.5px; color: var(--muted); white-space: nowrap;
   transition: color .35s var(--ease-out);
 }
-.nav li button .n { font-family: "Geist Mono", monospace; font-size: 10.5px; color: var(--faint); transition: color .35s; }
+.nav li button .n { font-family: "Geist Mono", monospace; font-size: 11.5px; color: var(--faint); transition: color .35s; }
 .nav li button:hover { color: var(--ink); }
 .nav li button[aria-current="true"] { color: var(--on-ink); }
 .nav li button[aria-current="true"] .n { color: var(--on-ink); opacity: .62; }
@@ -114,7 +114,7 @@ b, strong { font-weight: 600; }
 }
 /* right end of the nav: paper link and theme toggle, centred on the same line as the slide titles */
 .nav-r { justify-self: end; display: flex; align-items: center; gap: 8px; }
-.nbtn { display: inline-flex; align-items: center; box-sizing: border-box; height: 31px; padding: 0 11px; border: 1px solid var(--hair); border-radius: 999px; background: var(--surface); font: inherit; font-size: 13px; color: var(--ink); text-decoration: none; white-space: nowrap; transition: border-color .3s; }
+.nbtn { display: inline-flex; align-items: center; box-sizing: border-box; height: 31px; padding: 0 11px; border: 1px solid var(--hair); border-radius: 999px; background: var(--surface); font: inherit; font-size: 14.5px; color: var(--ink); text-decoration: none; white-space: nowrap; transition: border-color .3s; }
 .nbtn:hover { border-color: var(--ink); }
 /* paper link and theme toggle: bubbles the height of a slide-title button */
 .theme {
@@ -159,7 +159,7 @@ b, strong { font-weight: 600; }
 .build { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .build[hidden] { display: none; }
 .fig-head { display: flex; align-items: center; gap: 14px; height: 38px; flex: none; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--hair); }
-.fig-title { font-family: "Geist Mono", monospace; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.fig-title { font-family: "Geist Mono", monospace; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 .fig-ctl { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .fig-ctl .seg { margin: 0; }
 /* the frame fits its figure: column width / the slide's figure aspect (--ar, set per slide so both builds share one
@@ -182,7 +182,7 @@ b, strong { font-weight: 600; }
 /* real world: video and curve side by side, same height */
 .rw-pair { display: grid; grid-template-columns: 600fr 352fr; align-items: start; gap: 36px; width: min(100%, calc((100cqh - 26px) * 952 / 330 + 36px)); }   /* plot 600x330 viewBox; video = its y-axis height (264) at 4:3 */
 .rw-item { min-width: 0; }
-.rw-label { font-family: "Geist Mono", monospace; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; height: 18px; }
+.rw-label { font-family: "Geist Mono", monospace; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; height: 18px; }
 .rw-pair .rw-chart { width: 100%; aspect-ratio: 600 / 330; }
 .rw-pair .rw-vid { width: 100%; aspect-ratio: 4 / 3; }
 .rw-pair .rw-vid { border-radius: 0; overflow: hidden; background: var(--soft); margin: 0; }
@@ -193,18 +193,18 @@ b, strong { font-weight: 600; }
 .rw-label.is-lolip { color: var(--pink); }
 .vs-vid { width: 100%; aspect-ratio: 1; overflow: hidden; background: var(--soft); border-radius: 10px; }   /* robot videos have rounded corners everywhere */
 .vs-vid video { width: 100%; height: 100%; object-fit: cover; display: block; }
-.rw-ph { box-sizing: border-box; border: 1px dashed var(--axis); background: var(--soft); padding: 8px 10px; font-family: "Geist Mono", monospace; font-size: 11px; color: var(--muted); }
+.rw-ph { box-sizing: border-box; border: 1px dashed var(--axis); background: var(--soft); padding: 8px 10px; font-family: "Geist Mono", monospace; font-size: 12px; color: var(--muted); }
 /* real world: laid out like the Setting slide; each card's media block has the height of a Setting diagram */
 #real .diagrams { align-items: stretch; }
 #real .dcard h3 span { display: block; }   /* method on its own line, so every card header has the same two lines */
-#real .ref-note { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+#real .ref-note { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
 #real .rw-media { height: min(34vh, 340px); display: grid; grid-template-rows: minmax(0, 52fr) minmax(0, 48fr); row-gap: 12px; }
 #real .rw-vid { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--soft); border-radius: 10px; }
 #real .rw-vid video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 #real .rw-mini { min-width: 0; min-height: 0; }
 #real .rw-ph { background: none; border: 1px dashed var(--hair); }
 #real .rw-mini.rw-ph { border-radius: 10px; }
-#real .rw-desc { margin: 10px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+#real .rw-desc { margin: 10px 0 0; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
 .sbtn.off { color: var(--faint); pointer-events: none; }
 .rw-mini svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .rw-chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -213,33 +213,33 @@ b, strong { font-weight: 600; }
 [data-a] { opacity: 0; transition: opacity .9s var(--ease-out); }
 .slide.active [data-a] { opacity: 1; transition-delay: calc(.2s + var(--d, 0) * .08s); }
 
-.eyebrow { font-family: "Geist Mono", monospace; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 18px; }
-h2 { font-size: clamp(26px, 2.6vw, 40px); line-height: 1.04; letter-spacing: -.035em; font-weight: 500; margin: 0 0 22px; }
+.eyebrow { font-family: "Geist Mono", monospace; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 18px; }
+h2 { font-size: clamp(28.5px, 2.86vw, 44px); line-height: 1.04; letter-spacing: -.035em; font-weight: 500; margin: 0 0 22px; }
 h2 b { font-weight: 600; }
-.lede { font-size: clamp(15px, 1.1vw, 17px); line-height: 1.5; color: var(--ink-2); margin: 0 0 16px; max-width: 34em; }
+.lede { font-size: clamp(16.5px, 1.21vw, 18.5px); line-height: 1.5; color: var(--ink-2); margin: 0 0 16px; max-width: 34em; }
 .points { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 14px; max-width: 34em; }
-.points li { position: relative; padding-left: 26px; font-size: clamp(15px, 1.1vw, 17px); line-height: 1.45; color: var(--ink-2); }
+.points li { position: relative; padding-left: 26px; font-size: clamp(16.5px, 1.21vw, 18.5px); line-height: 1.45; color: var(--ink-2); }
 .points li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 12px; height: 1.5px; background: var(--pink); }
 
 /* figure */
 .fig { position: relative; min-width: 0; width: 100%; max-width: 620px; justify-self: center; }
 .fig svg { display: block; width: 100%; height: auto; overflow: visible; }
-.cap { font-family: "Geist Mono", monospace; font-size: 11px; line-height: 1.5; color: var(--faint); margin-top: 14px; letter-spacing: .01em; }
+.cap { font-family: "Geist Mono", monospace; font-size: 12px; line-height: 1.5; color: var(--faint); margin-top: 14px; letter-spacing: .01em; }
 .seg { display: inline-flex; box-sizing: border-box; height: 31px; padding: 2px; border-radius: 999px; background: var(--surface); border: 1px solid var(--hair); gap: 2px; margin-bottom: 18px; position: relative; }
-.seg button { position: relative; z-index: 1; border: 0; background: none; font: inherit; font-size: 13px; padding: 0 11px; border-radius: 999px; color: var(--muted); cursor: pointer; white-space: nowrap; transition: color .3s, background .3s; }
+.seg button { position: relative; z-index: 1; border: 0; background: none; font: inherit; font-size: 14.5px; padding: 0 11px; border-radius: 999px; color: var(--muted); cursor: pointer; white-space: nowrap; transition: color .3s, background .3s; }
 .seg button:hover { color: var(--ink); }
 .seg button[aria-pressed="true"] { color: var(--on-ink); }
 .seg .knob { position: absolute; z-index: 0; top: 2px; bottom: 2px; left: 0; border-radius: 999px; background: var(--ink); transition: transform .5s var(--ease), width .5s var(--ease); }
 
 /* charts */
 .fig svg text { fill: var(--ink); }
-.axis-label, .fig svg .axis-label { font-size: 12.5px; fill: var(--muted); }
+.axis-label, .fig svg .axis-label { font-size: 14px; fill: var(--muted); }
 .tip {
   position: absolute; pointer-events: none; z-index: 30; padding: 9px 12px; border-radius: 10px; background: var(--ink); color: var(--on-ink);
-  font-size: 12.5px; line-height: 1.45; white-space: nowrap; opacity: 0; transform: translate(-50%, calc(-100% - 12px));
+  font-size: 14px; line-height: 1.45; white-space: nowrap; opacity: 0; transform: translate(-50%, calc(-100% - 12px));
   transition: opacity .15s; box-shadow: 0 8px 30px rgba(0,0,0,.18);
 }
-.tip .mono { font-size: 11.5px; }
+.tip .mono { font-size: 12.5px; }
 .tip i { font-style: normal; display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
 
 /* contraction scenes */
@@ -250,12 +250,12 @@ h2 b { font-weight: 600; }
 .scene-bar .seg.view { margin-left: auto; }
 .scene-bar.alt .ctl { visibility: hidden; }
 .alt-chart { max-width: 620px; margin: 0 auto; }
-.sbtn { display: inline-flex; align-items: center; gap: 7px; box-sizing: border-box; height: 31px; padding: 0 13px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap;
+.sbtn { display: inline-flex; align-items: center; gap: 7px; box-sizing: border-box; height: 31px; padding: 0 13px; border-radius: 999px; font: inherit; font-size: 14.5px; cursor: pointer; white-space: nowrap;
   color: var(--ink); border: 1px solid var(--hair); background: var(--surface); transition: border-color .3s, opacity .3s; }
 .sbtn:hover { border-color: var(--ink); }
 .sbtn.solid { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
 .sbtn.solid:hover { opacity: .82; }
-.scene-status { font-size: 13.5px; color: var(--ink-2); min-height: 1.5em; margin: 10px 0 0; transition: opacity .2s; }
+.scene-status { font-size: 15px; color: var(--ink-2); min-height: 1.5em; margin: 10px 0 0; transition: opacity .2s; }
 
 /* arrows */
 .arrow {
@@ -274,7 +274,7 @@ h2 b { font-weight: 600; }
 @keyframes shoot-r { 0% { transform: translateX(0) } 45% { transform: translateX(28px) } 46% { transform: translateX(-28px) } 100% { transform: translateX(0) } }
 @keyframes shoot-l { 0% { transform: translateX(0) } 45% { transform: translateX(-28px) } 46% { transform: translateX(28px) } 100% { transform: translateX(0) } }
 .arrow[disabled] { opacity: 0; pointer-events: none; transform: scale(.8); }
-.hint { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 15; font-family: "Geist Mono", monospace; font-size: 11px; color: var(--faint); transition: opacity .6s; }
+.hint { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 15; font-family: "Geist Mono", monospace; font-size: 12px; color: var(--faint); transition: opacity .6s; }
 .hint kbd { display: inline-grid; place-items: center; box-sizing: border-box; width: 20px; height: 17px; vertical-align: middle; font: inherit; border: 1px solid var(--hair); border-radius: 5px; color: var(--ink-2); background: var(--surface); }
 .hint kbd .ic.go { --w: 8.1px; --h: 6px; vertical-align: 0; }
 .ic.back { transform: scaleX(-1); }
@@ -282,12 +282,12 @@ h2 b { font-weight: 600; }
 /* ------------------------------------------------------------------ slide specifics */
 .title-slide h1 { letter-spacing: -.045em; font-weight: 500; }
 .title-slide h1 b { font-weight: 650; }
-.authors { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; color: var(--ink-2); max-width: 36em; }
-.authors sup { font-size: 10px; color: var(--muted); margin-left: 1px; }
-.affil { font-size: 14px; color: var(--muted); margin-top: 12px; }
+.authors { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15.5px; color: var(--ink-2); max-width: 36em; }
+.authors sup { font-size: 11px; color: var(--muted); margin-left: 1px; }
+.affil { font-size: 15.5px; color: var(--muted); margin-top: 12px; }
 .links { display: flex; gap: 10px; margin-top: 30px; flex-wrap: wrap; }
-button.btn { font: inherit; font-size: 13px; cursor: pointer; }
-.btn { display: inline-flex; align-items: center; gap: 7px; box-sizing: border-box; height: 31px; padding: 0 13px; border-radius: 999px; font-size: 13px; text-decoration: none; color: var(--ink); border: 1px solid var(--hair); background: var(--surface); transition: all .3s var(--ease-out); }
+button.btn { font: inherit; font-size: 14.5px; cursor: pointer; }
+.btn { display: inline-flex; align-items: center; gap: 7px; box-sizing: border-box; height: 31px; padding: 0 13px; border-radius: 999px; font-size: 14.5px; text-decoration: none; color: var(--ink); border: 1px solid var(--hair); background: var(--surface); transition: all .3s var(--ease-out); }
 .btn:hover { border-color: var(--ink); }
 .btn.solid { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
 .btn.solid:hover { opacity: .82; }
@@ -298,13 +298,13 @@ button.btn { font: inherit; font-size: 13px; cursor: pointer; }
 .title-slide .col { display: flex; flex-direction: column; gap: var(--gap); container-type: inline-size; }
 .title-slide .col > * { margin: 0; }
 .title-slide h1 { font-size: calc(100cqw / 15.53); line-height: 1.06; white-space: nowrap; margin: 0; }   /* the two title lines fill the column */
-.title-slide .people { display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 22px; }
+.title-slide .people { display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 22px; }
 .title-slide .authors { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 6px 0; max-width: none; font-size: inherit; }
 .title-slide .affil { display: flex; justify-content: space-between; align-items: baseline; margin: 0; font-size: inherit; white-space: nowrap; }
 .title-slide sup { line-height: 0; }
 .title-slide .links { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1.3fr; gap: 8px; }
 .title-slide .links .btn { justify-content: center; padding-left: 0; padding-right: 0; }
-.title-slide .tldr { font-size: 14px; line-height: 22px; color: var(--ink); }
+.title-slide .tldr { font-size: 15px; line-height: 22px; color: var(--ink); }
 .title-slide .code { position: relative; border-radius: 14px; background: var(--soft); overflow: hidden; }
 .title-slide .code pre { margin: 0; padding: 12px 16px; overflow-x: auto; font-family: "Geist Mono", monospace; font-size: 11px; line-height: 1.55; color: var(--ink-2); }
 .title-slide .code .copy { position: absolute; right: 10px; top: 8px; display: grid; place-items: center; width: 31px; height: 31px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
@@ -322,7 +322,7 @@ button.btn { font: inherit; font-size: 13px; cursor: pointer; }
 .bub::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--c); opacity: var(--f, 1); }
 .bub video { width: 100%; height: 100%; display: block; object-fit: cover; border-radius: 50%; box-shadow: 0 0 0 3px var(--c), 0 14px 40px -16px rgba(0,0,0,.35); background: var(--c); }
 .narr { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 11%; pointer-events: none; }
-.narr p { margin: 0; text-align: center; font-size: clamp(17px, 1.55vw, 24px); line-height: 1.4; letter-spacing: -.02em; color: var(--ink); opacity: 0; transition: opacity .5s var(--ease-out); }
+.narr p { margin: 0; text-align: center; font-size: clamp(18.5px, 1.71vw, 26.5px); line-height: 1.4; letter-spacing: -.02em; color: var(--ink); opacity: 0; transition: opacity .5s var(--ease-out); }
 .narr p.on { opacity: 1; pointer-events: auto; }
 .narr-go { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--hair); transition: border-color .3s; }
 .narr-go:hover { border-color: var(--ink); }
@@ -332,8 +332,8 @@ button.btn { font: inherit; font-size: 13px; cursor: pointer; }
 .dcard:hover { border-color: var(--axis); box-shadow: 0 18px 50px -24px rgba(0,0,0,.18); transform: translateY(-3px); }
 .dcard { position: relative; overflow: hidden; }
 .dplay { position: absolute; top: 18px; right: 18px; }
-.dstep { text-align: center; height: 1.5em; margin: 4px 2px 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .22s; }
-.dstep .n { font-family: "Geist Mono", monospace; font-size: 11px; color: var(--muted); margin-right: 9px; }
+.dstep { text-align: center; height: 1.5em; margin: 4px 2px 0; font-size: 15px; line-height: 1.5; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .22s; }
+.dstep .n { font-family: "Geist Mono", monospace; font-size: 12px; color: var(--muted); margin-right: 9px; }
 .dg [data-s] { transition: opacity .5s var(--ease-out); }
 .dg.playing [data-s] { opacity: .13; }
 .dg.playing [data-s].past { opacity: .4; }
@@ -341,47 +341,47 @@ button.btn { font: inherit; font-size: 13px; cursor: pointer; }
 .dg .bx { transition: stroke-width .4s; }
 .dg.playing .lit .bx { stroke-width: 3.4; }
 .dg .pulse { pointer-events: none; }
-.dcard h3 { margin: 0 0 2px; font-size: 16px; font-weight: 600; letter-spacing: -.02em; }
+.dcard h3 { margin: 0 0 2px; font-size: 17.5px; font-weight: 600; letter-spacing: -.02em; }
 .dcard h3 span { font-weight: 400; color: var(--ink-2); }
-.dcard .ref { display: table; font-size: 12px; color: var(--muted); margin-bottom: 10px; text-decoration: underline; text-decoration-color: var(--axis); text-underline-offset: 3px; transition: color .2s, text-decoration-color .2s; }
+.dcard .ref { display: table; font-size: 13px; color: var(--muted); margin-bottom: 10px; text-decoration: underline; text-decoration-color: var(--axis); text-underline-offset: 3px; transition: color .2s, text-decoration-color .2s; }
 .dcard .ref:hover { color: var(--ink); text-decoration-color: var(--ink); }
 .dg text { font-size: 25px; text-anchor: middle; dominant-baseline: central; fill: var(--ink); }
 .dg .d-in { opacity: 0; transition: opacity .6s var(--ease-out); }
 .dg .d-draw { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .7s var(--ease-out); }
 .slide.active .dg .d-in { opacity: 1; transition-delay: calc(.45s + var(--i) * .16s); }
 .slide.active .dg .d-draw { stroke-dashoffset: 0; transition-delay: calc(.45s + var(--i) * .16s); }
-.full h2 { font-size: clamp(24px, 2.3vw, 36px); }
-.full h2.one-line { white-space: nowrap; font-size: clamp(22px, 2.2vw, 30px); }   /* same title size as every other slide */
+.full h2 { font-size: clamp(26.5px, 2.53vw, 39.5px); }
+.full h2.one-line { white-space: nowrap; font-size: clamp(24px, 2.42vw, 33px); }   /* same title size as every other slide */
 .dg { height: min(33vh, 340px); width: 100%; }
-.problem { grid-column: 1 / -1; text-align: center; font-size: clamp(19px, 1.8vw, 26px); letter-spacing: -.03em; margin-top: 8px; }
+.problem { grid-column: 1 / -1; text-align: center; font-size: clamp(21px, 1.98vw, 28.5px); letter-spacing: -.03em; margin-top: 8px; }
 
-.eq { font-size: clamp(14px, 1.4vw, 22px); margin: 6px 0 4px; overflow-x: auto; overflow-y: hidden; padding: 6px 0; }
+.eq { font-size: clamp(15.5px, 1.54vw, 24px); margin: 6px 0 4px; overflow-x: auto; overflow-y: hidden; padding: 6px 0; }
 .eq .katex { font-size: 1em; }
-.eq-small { font-size: 14px; color: var(--muted); margin: 18px 0 0; }
+.eq-small { font-size: 15.5px; color: var(--muted); margin: 18px 0 0; }
 .eq-small .katex { font-size: 1.05em; }
 .morph { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
 .morph input[type=range] { flex: 1; accent-color: var(--ink); }
-.morph .end { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.morph .end { font-size: 14.5px; color: var(--muted); white-space: nowrap; }
 .morph .end.l { color: var(--pink); font-weight: 600; }
 
 
-.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--ink-2); margin: 0 0 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 14.5px; color: var(--ink-2); margin: 0 0 10px; }
 .legend span { display: inline-flex; align-items: center; gap: 8px; cursor: default; white-space: nowrap; }
 .legend svg { width: 22px !important; height: 8px; display: inline-block !important; }
 .insights { display: grid; gap: 0; max-width: 960px; margin: 0 auto; width: 100%; }
 .insights .row { display: grid; grid-template-columns: 40px 1fr; gap: 20px; padding: 20px 0; border-top: 1px solid var(--hair); }
 .insights .row:last-child { border-bottom: 1px solid var(--hair); }
-.insights .k { font-family: "Geist Mono", monospace; font-size: 12.5px; letter-spacing: .1em; color: var(--pink); padding-top: 3px; }
-.insights .v { font-size: clamp(15px, 1.1vw, 17px); line-height: 1.5; color: var(--ink-2); max-width: 50em; }   /* same as the body text on the other slides */
+.insights .k { font-family: "Geist Mono", monospace; font-size: 14px; letter-spacing: .1em; color: var(--pink); padding-top: 3px; }
+.insights .v { font-size: clamp(16.5px, 1.21vw, 18.5px); line-height: 1.5; color: var(--ink-2); max-width: 50em; }   /* same as the body text on the other slides */
 .insights h2 { margin-bottom: 26px; }
 
 /* ------------------------------------------------------------------ small screens */
 .katex-display { margin: 0 !important; text-align: left; }
 .katex-display > .katex { text-align: left; }
 @media (max-height: 820px) and (min-width: 961px) {
-  h2 { font-size: clamp(24px, 2.4vw, 36px); }
+  h2 { font-size: clamp(26.5px, 2.64vw, 39.5px); }
   .dg { height: 29vh; }
-  .lede { font-size: 15px; }
+  .lede { font-size: 16.5px; }
 }
 @media (max-width: 960px) {
   .full h2.one-line { white-space: normal; }
@@ -393,6 +393,8 @@ button.btn { font: inherit; font-size: 13px; cursor: pointer; }
   .chart-host { height: 300px; }
   .rw-pair { grid-template-columns: 1fr; width: 100%; }
   .fig-head { flex-wrap: wrap; }
+  .fig-ctl .morph { min-width: 0; }
+  .fig-ctl .morph input[type=range] { width: auto; flex: 1 1 60px; min-width: 0; }
   :root { --nav-h: 56px; }
   .nav { grid-template-columns: 0 minmax(0, 1fr) auto; gap: 10px; padding: 0 12px 0 14px; }
   .slide, .slide.wide { grid-template-columns: minmax(0, 1fr); align-content: start; overflow-y: auto; padding: 28px 16px 96px; gap: 26px; }
@@ -424,7 +426,7 @@ h1, h2 { text-wrap: balance; }
 .points li, .dstep { text-wrap: pretty; }   /* body text wraps greedily, so every paragraph fills the same width */
 
 /* titles: one line on desktop */
-.tpl-head h2, .insights h2 { white-space: nowrap; font-size: clamp(22px, 2.2vw, 30px); max-width: none; }
+.tpl-head h2, .insights h2 { white-space: nowrap; font-size: clamp(24px, 2.42vw, 33px); max-width: none; }
 @media (max-width: 960px) { .tpl-head h2, .insights h2 { white-space: normal; } }
 
 /* setting slide: equal space above and below the cards, cards scaled to the title */
@@ -511,19 +513,19 @@ h1, h2 { text-wrap: balance; }
 
 /* type: one title size, one body size, for every section */
 .cflow .slide:not(.title-slide) h2, .cflow .slide:not(.title-slide) h2.one-line, .cflow .tpl-head h2, .cflow .insights h2 {
-  font-size: 24px; line-height: 1.2; white-space: normal; max-width: none; margin: 0 0 12px;
+  font-size: 26.5px; line-height: 1.2; white-space: normal; max-width: none; margin: 0 0 12px;
 }
 .cflow .setting-wrap h2 { width: auto; left: 0; transform: none; text-align: left !important; margin-bottom: 20px; }   /* the slide version centres it inline */
-.cflow .slide:not(.title-slide) .lede, .cflow .insights .v { font-size: 15px; line-height: 1.55; max-width: none; }
+.cflow .slide:not(.title-slide) .lede, .cflow .insights .v { font-size: 16.5px; line-height: 1.55; max-width: none; }
 .cflow .tpl-head .lede:last-child { margin-bottom: 20px; }
-.cflow .problem { font-size: 20px; text-align: left; margin-top: 20px; }
+.cflow .problem { font-size: 22px; text-align: left; margin-top: 20px; }
 
 /* cards (Setting, Real World): one row of three, all the same height; on Setting the diagram is centred in the space
    above its caption */
 .cflow .setting-wrap .diagrams { align-items: stretch; column-gap: 16px; }
 .cflow .setting-wrap .dcard { display: flex; flex-direction: column; padding: 14px 14px 8px; }
 .cflow .setting-wrap .dcard:hover { transform: none; }
-.cflow .setting-wrap .dcard h3 { font-size: 14px; padding-right: 64px; }
+.cflow .setting-wrap .dcard h3 { font-size: 15.5px; padding-right: 64px; }
 .cflow .setting-wrap .dcard .sbtn { transform: scale(.88); transform-origin: top right; }
 .cflow #dgDSRL, .cflow #dgDSBC, .cflow #dgBPTT { flex: 1; display: flex; align-items: center; }
 .cflow .setting-wrap .dg { height: auto; }
@@ -537,9 +539,9 @@ h1, h2 { text-wrap: balance; }
    (text column 460px, 36px gap, animation 304px; everything except the title at 12px, code at 9.5px) */
 @media (min-width: 961px) {
   .cflow .slide.title-slide { --w: 460px; --gap: 20px; grid-template-columns: 460px 304px; column-gap: 36px; padding-left: var(--edge); padding-right: var(--edge); }
-  .cflow .title-slide .people, .cflow .title-slide .tldr { font-size: 12px; line-height: 19px; }
-  .cflow .title-slide .links .btn { font-size: 12px; height: 28px; }
+  .cflow .title-slide .people, .cflow .title-slide .tldr { font-size: 13px; line-height: 19px; }
+  .cflow .title-slide .links .btn { font-size: 13px; height: 28px; }
   .cflow .title-slide .code pre { font-size: 9.5px; padding: 10px 12px; }
   .cflow .title-slide .code .copy { width: 26px; height: 26px; top: 6px; right: 8px; }
-  .cflow .title-slide .narr p { font-size: 15px; }
+  .cflow .title-slide .narr p { font-size: 16.5px; }
 }

@@ -84,7 +84,7 @@ window.Scenes = (() => {
     text(s, p, { size = 12.5, color, alpha = 1, align = "center", base = "middle", weight = 400, mono = false, halo = false, dx = 0, dy = 0 } = {}) {
       if (alpha <= 0) return;
       const x = this.ctx; x.save(); x.globalAlpha = alpha;
-      x.font = `${weight} ${size * this.b}px ${mono ? this.T.mono : this.T.sans}`;
+      x.font = `${weight} ${size * 1.1 * this.b}px ${mono ? this.T.mono : this.T.sans}`;
       if (mono) { x.letterSpacing = `${0.08 * size * this.b}px`; s = s.toUpperCase(); }
       x.textAlign = align; x.textBaseline = base;
       const X = this.px(p[0]) + dx * this.b, Y = this.py(p[1]) + dy * this.b;
@@ -164,7 +164,7 @@ window.Scenes = (() => {
     // capitals of the label and centred on them; mark and label together are centred under the robot
     verdict(ok, label, p, color, alpha) {
       const x = this.ctx, b = this.b; x.save(); x.globalAlpha = alpha;
-      x.font = `550 ${13.5 * b}px ${this.T.sans}`; x.textBaseline = "top"; x.textAlign = "left";
+      x.font = `550 ${15 * b}px ${this.T.sans}`; x.textBaseline = "top"; x.textAlign = "left";
       const m = x.measureText("H"), Y = this.py(p[1]) + 10 * b;
       const capTop = Y - m.actualBoundingBoxAscent, base = Y + m.actualBoundingBoxDescent, cap = base - capTop, mid = (capTop + base) / 2;
       const mw = ok ? 1.05 * cap : 0.82 * cap, gap = 5 * b, lw = x.measureText(label).width;
@@ -288,7 +288,7 @@ window.Scenes = (() => {
       if (this.showTarget) {                                   // site addition: the target of the inference step
         const a = sramp(ti, C.T0_intro + 1.3, C.T0_intro + 1.8), x = this.ctx, b = this.b;
         const p = [L.noise_circle.c[0] + L.noise_circle.r + 0.3, L.noise_circle.c[1] + L.noise_circle.r - 0.15];
-        x.save(); x.font = `600 ${12.5 * b}px ${T.sans}`; const w = x.measureText("Target: pick the mug").width; x.restore();
+        x.save(); x.font = `600 ${14 * b}px ${T.sans}`; const w = x.measureText("Target: pick the mug").width; x.restore();
         x.save(); x.globalAlpha = a; x.fillStyle = T.pinkSoft; x.beginPath(); x.roundRect(this.px(p[0]) - 10 * b, this.py(p[1]) - 13 * b, w + 20 * b, 26 * b, 13 * b); x.fill(); x.restore();
         this.text("Target: pick the mug", p, { size: 12.5, color: T.pink, alpha: a, weight: 600, align: "left" });
       }

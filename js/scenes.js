@@ -32,9 +32,11 @@ window.Scenes = (() => {
       this.cv.className = "scene-canvas";
       el.appendChild(this.cv);
       this.ctx = this.cv.getContext("2d");
-      // crop to the drawn content (discs, labels, robot panel), not the video's full frame
-      this.X = [1.0, 14.35];
-      this.Y = [-1.62, 1.45];
+      // crop to the drawn content (discs, labels, robot panel), not the video's full frame; on a phone the robot panel
+      // moves under the action disc, so the scene is about 3 : 2 instead of 4.35 : 1
+      this.phone = matchMedia("(max-width: 640px)").matches;
+      this.X = this.phone ? [1.0, 11.8] : [1.0, 14.35];
+      this.Y = this.phone ? [-5.3, 1.75] : [-1.62, 1.45];
       this.cv.style.aspectRatio = `${this.X[1] - this.X[0]} / ${this.Y[1] - this.Y[0]}`;
       const F = sc.site_frames;
       this.frames = Array.from({ length: F.n }, (_, k) => {
@@ -53,7 +55,7 @@ window.Scenes = (() => {
       this.cv.width = Math.round(r.width * dpr); this.cv.height = Math.round(r.height * dpr);
       this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       this.W = r.width; this.H = r.height;
-      this.b = Math.max(0.62, r.width / 1100);                  // px scale: sizes below are px at 1100 px wide
+      this.b = this.phone ? 0.8 : Math.max(0.62, r.width / 1100);   // px scale: sizes below are px at 1100 px wide
       this.u = r.width / (this.X[1] - this.X[0]);              // px per drawing unit
       this.draw(this.t);
     }
@@ -142,6 +144,7 @@ window.Scenes = (() => {
     // right-hand side: roll-out arrow, goal, robot panel, result
     robotSide(a, frame, aEnd, ok, label) {
       const R = this.sc.layout.robot_panel, ra = this.sc.layout.roll_out_arrow, x = this.ctx, b = this.b;
+      if (this.phone) return this.robotBelow(a, frame, aEnd, ok, label);
       if (a > 0) {
         const A = [this.px(ra.from[0]), this.py(ra.from[1])], B = [this.px(ra.to[0]) - 4 * b, this.py(ra.to[1])], hl = 7 * b;
         x.save(); x.globalAlpha = a; x.strokeStyle = x.fillStyle = this.T.muted; x.lineWidth = 1.2 * b;
@@ -159,6 +162,20 @@ window.Scenes = (() => {
         const col = ok ? this.T.pink : this.T.greyLine, cx = R.x0 + R.size / 2, y = R.y0;
         this.verdict(ok, label, [cx, y], col, aEnd);
       }
+    }
+    // phone layout: the robot panel under the action disc, the goal and the result to its left (no roll-out arrow)
+    robotBelow(a, frame, aEnd, ok, label) {
+      const ac = this.sc.layout.action_circle.c, S = 3.0, R = { x0: ac[0] - S / 2, y0: -5.15, size: S }, x = this.ctx, b = this.b;
+      const lx = (this.X[0] + R.x0) / 2;
+      if (a > 0) {
+        const X0 = this.px(R.x0), Y0 = this.py(R.y0 + R.size), sz = R.size * this.u, im = this.frames[Math.max(0, Math.min(this.frames.length - 1, frame))];
+        x.save(); x.globalAlpha = a; x.beginPath(); x.roundRect(X0, Y0, sz, sz, 8); x.clip();
+        if (im.complete && im.naturalWidth) x.drawImage(im, X0, Y0, sz, sz); else { x.fillStyle = this.T.disc; x.fillRect(X0, Y0, sz, sz); }
+        x.restore();
+        x.save(); x.globalAlpha = a; x.strokeStyle = this.T.hair; x.lineWidth = 1 * b; x.beginPath(); x.roundRect(X0, Y0, sz, sz, 8); x.stroke(); x.restore();
+        this.text("Goal · pick up mug", [lx, R.y0 + R.size * 0.62], { size: 10.5, color: this.T.muted, alpha: a, mono: true });
+      }
+      if (aEnd > 0) this.verdict(ok, label, [lx, R.y0 + R.size * 0.5], ok ? this.T.pink : this.T.greyLine, aEnd);
     }
     // "✓ Correct action" / "✕ Wrong action" under the robot: the mark is drawn (straight strokes), sized to the
     // capitals of the label and centred on them; mark and label together are centred under the robot
@@ -351,7 +368,7 @@ window.Scenes = (() => {
           this.dots([A[i]], TC[task[i]], h, 2.6 + 2.2 * h, 1.2 * h);
           this.dots([N[i]], TC[task[i]], h * land, 2.6 + 2.2 * h, 1.2 * h);
         }
-        this.text(q.label, [5.3, -1.2], { size: 13, color: T.ink2, alpha: sramp(ti, q.w[0] + 0.6, q.w[0] + 1.0) * h, halo: true });
+        this.text(q.label, this.phone ? [3.95, -2.15] : [5.3, -1.2], { size: 13, color: T.ink2, alpha: sramp(ti, q.w[0] + 0.6, q.w[0] + 1.0) * h, halo: true });
       });
       for (const m of L.mode_labels) this.text(m.text, m.xy, { size: 13, color: m.color, weight: 550, halo: true, alpha: inA(m.text === "Pick Mug" ? "mugplace" : "bowlplace") });
       this.spaceLabels(sramp(ti, 0.2, 0.7), 1);

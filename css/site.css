@@ -545,3 +545,20 @@ h1, h2 { text-wrap: balance; }
   .cflow .title-slide .code .copy { width: 26px; height: 26px; top: 6px; right: 8px; }
   .cflow .title-slide .narr p { font-size: 16.5px; }
 }
+
+/* phones and narrow windows on the continuous page: figures take their natural height (no 250px frame, which squeezed
+   the wide scenes to ~80px), the section list gives way to the Paper and theme buttons, and the title clears the nav */
+@media (max-width: 960px) {
+  .cflow .fig-main { height: auto; min-height: 0; container-type: normal; }
+  .cflow .chart-host { height: auto; }
+  .cflow .chart-host svg { height: auto; }
+  .cflow .scene-host { width: 100%; }
+  .cflow .nav ol { display: none; }
+  .cflow .nav { grid-template-columns: minmax(0, 1fr) auto; }
+  .cflow .slide.title-slide { padding-top: calc(var(--nav-h) + 20px); }
+  .cflow .title-slide .code pre { font-size: 9.5px; padding: 10px 12px; overflow-x: auto; }   /* scrolls sideways inside the block */
+  .cflow .title-slide .code .copy { width: 26px; height: 26px; top: 4px; right: 4px; }
+  .cflow .fig-head { height: auto; min-height: 38px; row-gap: 8px; }   /* wrapped controls push the figure down instead of covering it */
+  .cflow .fig-ctl { margin-left: 0; justify-content: flex-start; }
+  .cflow .fig-ctl .morph { width: 100%; }
+}

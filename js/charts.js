@@ -9,6 +9,7 @@ window.SLIDES = {};
   const cache = {};
   const load = (n) => (cache[n] ??= fetch(`data/${n}.json`).then((r) => r.json()));
   const ns = "http://www.w3.org/2000/svg";
+  const PHONE = matchMedia("(max-width: 640px)").matches;   // phones: charts drawn on narrower canvases so their text stays legible
   const ease = (t) => 1 - Math.pow(1 - t, 3);
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const pct = (v, d = 0) => `${(100 * v).toFixed(d)}%`;
@@ -66,7 +67,7 @@ window.SLIDES = {};
 
   // ------------------------------------------------------------ histogram of singular values (log x)
   function histChart(el, { edges, lo, hi, ymax, ref, refLabel, xLabel, readout }) {
-    const W = 640, H = 380, m = { l: 18, r: 18, t: 40, b: 64 };
+    const W = PHONE ? 420 : 640, H = PHONE ? 320 : 380, m = { l: 18, r: 18, t: 40, b: 64 };
     const svg = svgEl(el, W, H);
     const x = d3.scaleLog().domain([lo, hi]).range([m.l, W - m.r]);
     const y = d3.scaleLinear().domain([0, ymax]).range([H - m.b, m.t]);
@@ -141,7 +142,8 @@ window.SLIDES = {};
 
   // ------------------------------------------------------------ grouped bars, Vanilla vs LoLip
   function barChart(el, { groups, W = 680, maxBar = 44, yMax = 1, yTicks, fmt = pct, H = 380, labels = false, ratio = false, rotate = false, sepBeforeLast = false }) {
-    const m = { l: 46, r: 8, t: 26, b: rotate ? 92 : 48 };
+    const k = PHONE ? Math.max(1, W / 440) : 1;               // phones: text scaled up on the wide charts, so it prints at the size of the narrow ones
+    const m = { l: 46 * k, r: 8, t: 26, b: (rotate ? 92 : 48) * k };
     const svg = svgEl(el, W, H);
     hatch(svg, `h${el.id}`, C.greyLine);
     const x = d3.scaleBand().domain(groups.map((g) => g.name)).range([m.l, W - m.r]).paddingInner(.28).paddingOuter(.12);
@@ -149,7 +151,7 @@ window.SLIDES = {};
     const g = svg.append("g");
     for (const t of yTicks) {
       g.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(t)).attr("y2", y(t)).style("stroke", t === 0 ? "var(--axis)" : "var(--gridline)");
-      g.append("text").attr("x", m.l - 10).attr("y", y(t)).attr("dy", ".32em").attr("text-anchor", "end").attr("class", "mono").attr("font-size", 12.5).style("fill", "var(--tick)").text(fmt(t));
+      g.append("text").attr("x", m.l - 10).attr("y", y(t)).attr("dy", ".32em").attr("text-anchor", "end").attr("class", "mono").attr("font-size", 12.5 * k).style("fill", "var(--tick)").text(fmt(t));
     }
     if (sepBeforeLast) {
       const xs = x(groups.at(-1).name) - x.step() * x.paddingInner() / 2;
@@ -169,9 +171,9 @@ window.SLIDES = {};
     const ratios = ratio ? svg.append("g").selectAll("text").data(groups).join("text").attr("x", (d) => x(d.name) + x.bandwidth() / 2).attr("y", (d) => y(Math.max(d.vanilla.mean, d.lolip.mean)) - 14)
       .attr("text-anchor", "middle").attr("font-size", 16.5).attr("font-weight", 600).style("fill", C.pink).attr("opacity", 0).text((d) => `×${(d.lolip.mean / d.vanilla.mean).toFixed(2)}`) : null;
     // x labels
-    const xl = svg.append("g").selectAll("text").data(groups).join("text").attr("font-size", rotate ? 13 : 15).style("fill", C.ink)
+    const xl = svg.append("g").selectAll("text").data(groups).join("text").attr("font-size", (rotate ? 13 : 15) * k).style("fill", C.ink)
       .attr("font-weight", (d) => (d.mean ? 600 : 400));
-    if (rotate) xl.attr("text-anchor", "end").attr("transform", (d) => `translate(${x(d.name) + x.bandwidth() / 2 + 4},${H - m.b + 14}) rotate(-38)`).text((d) => d.name);
+    if (rotate) xl.attr("text-anchor", "end").attr("transform", (d) => `translate(${x(d.name) + x.bandwidth() / 2 + 4 * k},${H - m.b + 14 * k}) rotate(-38)`).text((d) => d.name);
     else xl.attr("text-anchor", "middle").attr("x", (d) => x(d.name) + x.bandwidth() / 2).attr("y", H - m.b + 26).text((d) => d.name);
     bars.style("cursor", "default")
       .on("pointerenter", (e, d) => showTip(e, `<b>${d.gr.name}</b><br><i style="background:${d.k === "lolip" ? C.pink : C.grey}"></i>${d.k === "lolip" ? "LoLip" : "Vanilla CFM"} <span class="mono">${fmt(d.v, 1)}${d.sd != null ? ` ± ${fmt(d.sd, 1)}` : ""}</span>`))
@@ -205,8 +207,8 @@ window.SLIDES = {};
   ];
   function curvesChart(el, steps, panels, { legendEl } = {}) {
     el.innerHTML = "";
-    const cols = panels.length > 4 ? 3 : 2, rows = Math.ceil(panels.length / cols);
-    const PW = cols === 3 ? 262 : 330, PH = 196, gap = cols === 3 ? 18 : 22, W = cols * PW + (cols - 1) * gap, H = rows * PH + (rows - 1) * gap + 24;
+    const cols = PHONE ? 2 : panels.length > 4 ? 3 : 2, rows = Math.ceil(panels.length / cols);
+    const PW = PHONE ? 200 : cols === 3 ? 262 : 330, PH = PHONE ? 176 : 196, gap = PHONE ? 16 : cols === 3 ? 18 : 22, W = cols * PW + (cols - 1) * gap, H = rows * PH + (rows - 1) * gap + 24;
     const svg = svgEl(el, W, H);
     const m = { l: 34, r: 8, t: 26, b: 24 };
     const id = `clip${Math.random().toString(36).slice(2, 8)}`;
@@ -776,7 +778,7 @@ window.SLIDES = {};
   SLIDES.dsbc = {
     async init() {
       const d = await load("goal_dsbc");
-      bD = barChart(document.getElementById("barsDSBC"), { groups: d.bars, W: document.documentElement.classList.contains("cflow") ? 1216 : 1460, maxBar: 37, yMax: 1.06, yTicks: [0, .25, .5, .75, 1], rotate: true, sepBeforeLast: true });   // same height and scale as the BPTT bars, so bars render at the same width (W scaled to the 800px column on the continuous page)
+      bD = barChart(document.getElementById("barsDSBC"), { groups: d.bars, H: PHONE ? 470 : 380, W: PHONE ? 600 : document.documentElement.classList.contains("cflow") ? 1216 : 1460, maxBar: 37, yMax: 1.06, yTicks: [0, .25, .5, .75, 1], rotate: true, sepBeforeLast: true });   // same height and scale as the BPTT bars, so bars render at the same width (W scaled to the 800px column on the continuous page)
     },
     async enter() { await load("goal_dsbc"); },
     build() { bD.play(); },

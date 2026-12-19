@@ -35,8 +35,8 @@ window.Scenes = (() => {
       // crop to the drawn content (discs, labels, robot panel), not the video's full frame; on a phone the robot panel
       // moves under the action disc, so the scene is about 3 : 2 instead of 4.35 : 1
       this.phone = matchMedia("(max-width: 640px)").matches;
-      this.X = this.phone ? [1.0, 11.8] : [1.0, 14.35];
-      this.Y = this.phone ? [-5.3, 1.75] : [-1.62, 1.45];
+      this.X = this.phone ? [1.0, 10.1] : [1.0, 14.35];
+      this.Y = this.phone ? [-5.6, 1.75] : [-1.62, 1.45];
       this.cv.style.aspectRatio = `${this.X[1] - this.X[0]} / ${this.Y[1] - this.Y[0]}`;
       const F = sc.site_frames;
       this.frames = Array.from({ length: F.n }, (_, k) => {
@@ -165,7 +165,7 @@ window.Scenes = (() => {
     }
     // phone layout: the robot panel under the action disc, the goal and the result to its left (no roll-out arrow)
     robotBelow(a, frame, aEnd, ok, label) {
-      const ac = this.sc.layout.action_circle.c, S = 3.0, R = { x0: ac[0] - S / 2, y0: -5.15, size: S }, x = this.ctx, b = this.b;
+      const ac = this.sc.layout.action_circle.c, S = 3.1, R = { x0: ac[0] - S / 2, y0: -5.45, size: S }, x = this.ctx, b = this.b;
       const lx = (this.X[0] + R.x0) / 2;
       if (a > 0) {
         const X0 = this.px(R.x0), Y0 = this.py(R.y0 + R.size), sz = R.size * this.u, im = this.frames[Math.max(0, Math.min(this.frames.length - 1, frame))];
@@ -260,8 +260,12 @@ window.Scenes = (() => {
       this.text("Far-apart noises", fl.xy, { size: 12.5, color: T.ink2, alpha: a_lab, align: "left", halo: true, dx: 4 });
       const a_ring = sramp(t, C.T_FLOW + 1.8, C.T_FLOW + 2.3), ring = L.spread_ring, sl = L.spread_label;
       this.ring(ring.c, ring.r, a_ring);
-      this.leader(sl.xy, sl.line_to, a_ring);
-      this.text(sc.policy === "lolip" ? "Wider spread" : "Narrow spread", sl.xy, { size: 12.5, color: T.ink2, alpha: a_ring, align: "left", halo: true, dx: 4 });
+      // phone: the crop ends at the action disc, so the label goes under the disc's name, without a leader
+      const sxy = this.phone ? [L.action_circle.c[0], L.action_circle.c[1] - L.action_circle.r] : sl.xy;
+      if (!this.phone) this.leader(sxy, sl.line_to, a_ring);
+      this.text(sc.policy === "lolip" ? "Wider spread" : "Narrow spread", sxy, this.phone
+        ? { size: 12.5, color: T.ink2, alpha: a_ring, base: "top", halo: true, dy: 27 }
+        : { size: 12.5, color: T.ink2, alpha: a_ring, align: "left", halo: true, dx: 4 });
       this.text("Pick Mug", L.mode_label.xy, { size: 13, color: MUG, alpha: a_in, weight: 550, halo: true });
       this.spaceLabels(a_in, a_in);
       const ok = sc.policy === "lolip";
@@ -295,8 +299,9 @@ window.Scenes = (() => {
       this.dots([A[hi]], TC[task[hi]], Math.max(0.85 * fo, a_act), 2.6 + 2 * a_act, 1.0 * a_act);
       const S = L.sample_circle, sl = L.sample_label;
       this.ring(S.c, S.r, a_reg);
-      this.leader(sl.xy, sl.line_to, a_reg);
-      this.text("Noise policy samples here", sl.xy, { size: 12.5, color: T.ink2, alpha: a_reg, align: "left", halo: true, dx: 4 });
+      const sxy = this.phone ? [4.3, -1.95] : sl.xy;           // phone: below the space labels, clear of the action disc
+      this.leader(sxy, sl.line_to, a_reg);
+      this.text("Noise policy samples here", sxy, { size: 12.5, color: T.ink2, alpha: a_reg, align: "left", halo: true, dx: 4 });
       this.flow(N[hi], A[hi], TC[task[hi]], 2.2, 1, sramp(t, 3.2, 4.4), 9);
       this.dots([N[hi]], TC[task[hi]], a_hi, 5.5, 1.4);
       if (this.sparkT != null) this.drawSparkle(N, task);
